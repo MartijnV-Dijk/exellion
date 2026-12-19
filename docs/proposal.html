@@ -321,7 +321,7 @@ flowchart LR
     </ul>
     <ol class="milestones">
       <li><div><h3>Run recorder and dashboard page <span class="chip good">Done</span></h3><p>Map runs from Client.txt with time in map (paused while AFK), portals, deaths and side areas such as abyss and incursion. Today and all-time totals, the last 50 runs, live updates, and an import of past runs. On a real log: 2,733 runs, median 6.3 minutes.</p></div></li>
-      <li><div><h3>Waystone capture</h3><p>Record the checked waystone's tier, rarity and modifiers and attach them to the run that follows.</p></div></li>
+      <li><div><h3>Waystone capture <span class="chip good">Done</span></h3><p>A waystone you check (price or item check) is attached to the next map run at its monster level within 30 minutes: tier, rarity, corruption, bonuses and every modifier with its roll. The dashboard shows it per run.</p></div></li>
       <li><div><h3>Loot logging</h3><p>Attribute checked items to the current run with their price; switch prices to poe.ninja directly first.</p></div></li>
       <li><div><h3>What to farm</h3><p>Rank maps and modifiers by loot per hour across all history, with sample sizes and a warning on thin data.</p></div></li>
       <li><div><h3>Leveling, build and history panels</h3><p>Level progress and act times, the PoB build snapshot, and the price check history.</p></div></li>
@@ -339,7 +339,7 @@ flowchart LR
           <tr><td>Ritual reward prices</td><td><span class="chip good">Per item</span></td><td>Hover an item in the ritual window and price-check it, which already works. A price list of the whole window at once would need screen reading, which is off limits.</td></tr>
           <tr><td>Expedition prices</td><td><span class="chip good">Per item</span></td><td>Same as ritual for vendor items and logbooks. Artifacts and other currency come from the price list below.</td></tr>
           <tr><td>Everything from the currency exchange: currency, omens, uniques and more</td><td><span class="chip good">Yes</span></td><td>A searchable price page on the dashboard, fed by poe.ninja's exchange and item overviews. Comes with moving prices to poe.ninja directly.</td></tr>
-          <tr><td>Best waystone modifiers highlighted, bad ones flagged, same for tablets</td><td><span class="chip good">Yes</span></td><td>The inherited map check already marks modifiers you choose as good or bad, but it only runs for Path of Exile 1 maps. Turning it on for waystones and tablets is a small change. Later the dashboard's own run history can suggest which modifiers pay best.</td></tr>
+          <tr><td>Best waystone modifiers highlighted, bad ones flagged, same for tablets</td><td><span class="chip good">Done</span></td><td>The item check marks modifiers you choose as good or bad for waystones and now also tablets. Later the dashboard's own run history can suggest which modifiers pay best.</td></tr>
           <tr><td>Modifier weight (how rare a roll is) next to each modifier</td><td><span class="chip warn">Needs data</span></td><td>Tiers already show in the price check. Spawn weights are not in the app's data; they would come from a game data export, not from scraping poe2db.</td></tr>
         </tbody>
       </table>
