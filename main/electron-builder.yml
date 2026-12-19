@@ -20,6 +20,7 @@ extraResources:
       - "bin/**"
       - "PathOfBuilding-PoE2/LICENSE.md"
       - "PathOfBuilding-PoE2/src/**"
+      - "!PathOfBuilding-PoE2/src/TreeData/**/*.{zst,png,jpg,webp}"
       - "PathOfBuilding-PoE2/runtime/lua/**"
 extraMetadata:
   main: "main.js"
@@ -29,7 +30,6 @@ nsis:
 win:
   target:
     - "nsis"
-    - "portable"
 linux:
   target:
     - "AppImage"
