@@ -233,7 +233,7 @@ flowchart LR
       <table>
         <thead><tr><th>Source</th><th>Used for</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>poe.ninja economy API</td><td>Uniques, currency, gems, fragments</td><td><code>/poe2/api/economy/exchange/current/overview</code> and <code>/stash/current/item/overview</code>, plus <code>/poe2/api/economy/leagues</code>. Documented, but it exists to run their site, and heavy clients get blocked. Cache for 15 to 30 minutes.</td></tr>
+          <tr><td>poe.ninja economy API</td><td>Currency, omens, gems, essences, runes and the other exchange items, plus uniques and tablets</td><td>Loaded directly from poe.ninja since 19 December 2026: 15 exchange and 9 stash categories, about once an hour. poe.ninja asks desktop apps to go through their own server and to send a contact; fine for personal use, but a public release needs a small caching server.</td></tr>
           <tr><td>Official trade site (trade2)</td><td>Rares and anything poe.ninja does not price</td><td>Search, then fetch results. Strict rate limits sent back in response headers, so queue requests and honour them. Already built in Exiled Exchange 2.</td></tr>
           <tr><td>Path of Building PoE2</td><td>Upgrade verdicts</td><td>Lua, run headless with LuaJIT. Pin a PoB release and bundle it, then update it when PoB updates for a new patch.</td></tr>
           <tr><td>Your PoB build file</td><td>Current gear, tree, skills, config</td><td>Source of truth for now, reloaded whenever PoB saves it. See the next section for keeping it in sync.</td></tr>
@@ -317,12 +317,12 @@ flowchart LR
     <ul class="plain">
       <li>History is stored as append-only JSON lines files in Exellion's data folder: easy to back up, no database to install.</li>
       <li>"Best maps" and "best modifiers" rank by loot value per hour of map time, and say how many runs each number rests on. A modifier is judged by comparing runs with it against runs without it, so it needs dozens of runs before it means much.</li>
-      <li>Loot values depend on prices, so moving price data to poe.ninja directly (instead of Exiled Exchange 2's server) comes before the loot milestone.</li>
+      <li>Loot values depend on prices, which now come straight from poe.ninja instead of Exiled Exchange 2&#39;s server (whose price files started answering 404).</li>
     </ul>
     <ol class="milestones">
       <li><div><h3>Run recorder and dashboard page <span class="chip good">Done</span></h3><p>Map runs from Client.txt with time in map (paused while AFK), portals, deaths and side areas such as abyss and incursion. Today and all-time totals, the last 50 runs, live updates, and an import of past runs. On a real log: 2,733 runs, median 6.3 minutes.</p></div></li>
       <li><div><h3>Waystone capture <span class="chip good">Done</span></h3><p>A waystone you check (price or item check) is attached to the next map run at its monster level within 30 minutes: tier, rarity, corruption, bonuses and every modifier with its roll. The dashboard shows it per run.</p></div></li>
-      <li><div><h3>Loot logging <span class="chip good">Done</span></h3><p>A loot hotkey (default Ctrl+Shift+D) adds the hovered item with its full stack and poe.ninja price to the current or last run, with a confirmation over the game. The dashboard shows loot per run, loot value and loot per map hour. Prices still come through Exiled Exchange 2&#39;s server; moving to poe.ninja directly is still to do.</p></div></li>
+      <li><div><h3>Loot logging <span class="chip good">Done</span></h3><p>A loot hotkey (default Ctrl+Shift+D) adds the hovered item with its full stack and poe.ninja price to the current or last run, with a confirmation over the game. The dashboard shows loot per run, loot value and loot per map hour. Prices come from poe.ninja directly.</p></div></li>
       <li><div><h3>What to farm</h3><p>Rank maps and modifiers by loot per hour across all history, with sample sizes and a warning on thin data.</p></div></li>
       <li><div><h3>Leveling, build and history panels</h3><p>Level progress and act times, the PoB build snapshot, and the price check history.</p></div></li>
     </ol>
