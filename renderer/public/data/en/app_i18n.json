@@ -430,7 +430,14 @@
     "not_checked": "Not checked",
     "waystone_tier": "T{0}",
     "corrupted": "corrupted",
-    "modifier_count": "{0} mods"
+    "modifier_count": "{0} mods",
+    "no_modifiers": "No modifiers",
+    "monster_level": "Monster level",
+    "item_rarity": "Item rarity",
+    "pack_size": "Pack size",
+    "monster_rarity": "Monster rarity",
+    "waystone_drop_chance": "Waystone drop chance",
+    "revives": "Revives"
   },
   "upgrade_check": {
     "title": "Upgrade check",

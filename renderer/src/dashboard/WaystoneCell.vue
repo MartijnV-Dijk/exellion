@@ -1,6 +1,6 @@
 <template>
   <span v-if="!waystone" class="text-gray-600">{{ t(":not_checked") }}</span>
-  <span v-else :title="modifierList" class="cursor-help">
+  <span v-else>
     <span class="flex gap-1">
       <span>{{ t(":waystone_tier", [waystone.tier]) }}</span>
       <span :class="rarityClass">{{ waystone.rarity }}</span>
@@ -16,7 +16,7 @@
 import { computed } from "vue";
 import type { Waystone } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
-import { waystoneBonusSummary, waystoneModifierText } from "./map-run-format";
+import { waystoneBonusSummary } from "./map-run-format";
 
 const props = defineProps<{
   waystone?: Waystone;
@@ -39,7 +39,4 @@ const details = computed(() => {
     .filter((part) => part.length)
     .join(", ");
 });
-const modifierList = computed(
-  () => props.waystone?.modifiers.map(waystoneModifierText).join("\n") ?? "",
-);
 </script>

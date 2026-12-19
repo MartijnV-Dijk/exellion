@@ -34,14 +34,4 @@ describe("WaystoneCell", () => {
       screen.getByText("2 mods, +52% rarity", { exact: false }),
     ).toBeTruthy();
   });
-
-  it("lists the modifiers when you hover", () => {
-    const { container } = renderWithI18n(WaystoneCell, {
-      props: { waystone: rareTier14 },
-    });
-
-    expect(container.querySelector("[title]")?.getAttribute("title")).toBe(
-      "20% more Monster Life\nMonsters are Armoured",
-    );
-  });
 });
