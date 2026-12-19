@@ -1,12 +1,5 @@
 import { execFileSync, execSync, spawn } from "node:child_process";
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -22,10 +15,10 @@ const mainDir = join(root, "main");
 const rendererDir = join(root, "renderer");
 const distDir = join(mainDir, "dist");
 const unpackedDir = join(distDir, "win-unpacked");
+const smokeTestDataDir = join(distDir, "smoke-test-data");
 
 function fail(message) {
-  console.error(`\nRelease stopped: ${message}`);
-  process.exit(1);
+  throw new Error(message);
 }
 
 function run(command, cwd = root) {
@@ -107,9 +100,9 @@ async function checkWorkerStarts() {
 }
 
 async function checkAppStarts() {
-  const userDataDir = mkdtempSync(join(tmpdir(), "exellion-release-"));
+  rmSync(smokeTestDataDir, { recursive: true, force: true });
   const app = spawn(join(unpackedDir, "Exellion.exe"), [
-    `--user-data-dir=${userDataDir}`,
+    `--user-data-dir=${smokeTestDataDir}`,
     `--listen=127.0.0.1:${SMOKE_TEST_PORT}`,
   ]);
   try {
@@ -127,12 +120,6 @@ async function checkAppStarts() {
   } finally {
     execFileSync("taskkill", ["/PID", String(app.pid), "/T", "/F"], {
       stdio: "ignore",
-    });
-    rmSync(userDataDir, {
-      recursive: true,
-      force: true,
-      maxRetries: 10,
-      retryDelay: 500,
     });
   }
 }
@@ -170,7 +157,7 @@ async function release(bump, dryRun) {
     await checkAppStarts();
   } catch (error) {
     undoVersionBump();
-    fail(error.message);
+    throw error;
   }
   if (dryRun) {
     undoVersionBump();
@@ -192,7 +179,7 @@ async function release(bump, dryRun) {
   output("git", ["tag", `v${version}`]);
   output("git", ["push", "--quiet", "origin", "main", `v${version}`]);
 
-  const notesFile = join(tmpdir(), `exellion-v${version}-notes.md`);
+  const notesFile = join(distDir, "release-notes.md");
   writeFileSync(notesFile, releaseNotes(version));
   const installer = join(distDir, `Exellion-Setup-${version}.exe`);
   output("gh", [
@@ -209,13 +196,17 @@ async function release(bump, dryRun) {
     "--notes-file",
     notesFile,
   ]);
-  rmSync(notesFile);
   console.log(
     `\nPublished https://github.com/${REPO}/releases/tag/v${version}`,
   );
 }
 
 const [bump, ...flags] = process.argv.slice(2);
-if (!BUMPS.has(bump))
-  fail("usage: node scripts/release.mjs <patch|minor|major> [--dry-run]");
-await release(bump, flags.includes("--dry-run"));
+try {
+  if (!BUMPS.has(bump))
+    fail("usage: node scripts/release.mjs <patch|minor|major> [--dry-run]");
+  await release(bump, flags.includes("--dry-run"));
+} catch (error) {
+  console.error(`\nRelease stopped: ${error.message}`);
+  process.exitCode = 1;
+}
