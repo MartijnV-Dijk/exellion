@@ -44,12 +44,15 @@ npm run pob-compare -- "<path to build>.xml" ../pob/samples/ring-strong.txt
 cd main
 npm run check-types
 npm run lint
+npm test
 
 cd ../renderer
 npm run check-types
 npm run lint
 npx vitest run
 ```
+
+`specs/web/client-log.test.ts` in `renderer` fails on the untouched upstream code too; everything else should pass.
 
 ## Formatting
 
@@ -58,19 +61,15 @@ cd renderer
 npm run format
 ```
 
-# How to build
+# How to release
+
+Every release updates installed copies automatically, so only release a build you have played with. From the repo root, on a clean `main` that matches GitHub:
 
 ```shell
-node pob/setup.mjs
-
-cd renderer
-npm install
-npm run build
-
-cd ../main
-npm install
-npm run build
-npm run package
+node scripts/release.mjs patch --dry-run
+node scripts/release.mjs patch
 ```
+
+The script runs the checks and tests, builds the installer, starts the packaged PoB worker and app to see they work, then commits the version bump, tags it, pushes, and publishes the GitHub release with the installer, `.blockmap` and `latest.yml` that auto-update reads. `--dry-run` stops before the commit and leaves the installer in `main/dist` to try. Use `minor` instead of `patch` when the release adds features.
 
 The packaged app includes the PoB worker, PoB's Lua sources and the patched LuaJIT from `pob/` (see `extraResources` in `main/electron-builder.yml`).
