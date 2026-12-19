@@ -425,7 +425,12 @@
     "area_level": "Level",
     "time": "Time",
     "portals": "Portals",
-    "side_areas": "Side areas"
+    "side_areas": "Side areas",
+    "waystone": "Waystone",
+    "not_checked": "Not checked",
+    "waystone_tier": "T{0}",
+    "corrupted": "corrupted",
+    "modifier_count": "{0} mods"
   },
   "upgrade_check": {
     "title": "Upgrade check",

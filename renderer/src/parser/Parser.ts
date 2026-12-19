@@ -395,6 +395,10 @@ function parseWaystone(section: string[], item: ParsedItem) {
   if (section[0].startsWith(_$.WAYSTONE_MONSTER_LEVEL) && item.info.map?.tier) {
     // we are a map now
     item.mapTier = item.info.map.tier;
+    item.mapMonsterLevel = parseInt(
+      section[0].slice(_$.WAYSTONE_MONSTER_LEVEL.length),
+      10,
+    );
 
     for (const line of section) {
       if (line.startsWith(_$.WAYSTONE_REVIVES)) {

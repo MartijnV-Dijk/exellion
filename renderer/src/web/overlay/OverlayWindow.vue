@@ -76,6 +76,7 @@ import LoadingAnimation from "./LoadingAnimation.vue";
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { useClientLog } from "@/web/client-log/client-log";
+import { useWaystoneCapture } from "@/web/map-runs/useWaystoneCapture";
 import DevWidget from "./DevWidget.vue";
 
 type WMID = Widget["wmId"];
@@ -89,6 +90,7 @@ export default defineComponent({
     usePoeninja();
     useLeagues().load();
     const { handleLine } = useClientLog();
+    useWaystoneCapture();
 
     const active = shallowRef(!Host.isElectron);
     const gameFocused = shallowRef(false);

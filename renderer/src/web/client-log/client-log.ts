@@ -1,7 +1,7 @@
 import { createGlobalState } from "@vueuse/core";
 import { readonly, shallowRef } from "vue";
 import { Host } from "@/web/background/IPC";
-import { ClientLogEvent } from "@ipc/types";
+import type { ClientLogEvent, Waystone } from "@ipc/types";
 import {
   ClientLogInfoType,
   getClientLogParseVersion,
@@ -89,8 +89,13 @@ export const useClientLog = createGlobalState(() => {
     gameStartMillis = 0;
   }
 
+  function rememberCheckedWaystone(waystone: Waystone) {
+    runRecorder.rememberCheckedWaystone(waystone, Date.now());
+  }
+
   return {
     handleLine,
+    rememberCheckedWaystone,
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
     zoneName: readonly(zoneName),

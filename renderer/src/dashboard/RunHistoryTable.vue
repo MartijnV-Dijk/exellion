@@ -8,6 +8,7 @@
             <th class="py-1 pr-4 font-normal">{{ t(":started") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":map") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":area_level") }}</th>
+            <th class="py-1 pr-4 font-normal">{{ t(":waystone") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":time") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":portals") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":deaths") }}</th>
@@ -26,6 +27,9 @@
             </td>
             <td class="py-1 pr-4">{{ mapDisplayName(run.areaId) }}</td>
             <td class="py-1 pr-4">{{ run.areaLevel }}</td>
+            <td class="py-1 pr-4">
+              <waystone-cell :waystone="run.waystone" />
+            </td>
             <td class="py-1 pr-4">{{ formatDuration(run.activeMs) }}</td>
             <td class="py-1 pr-4">{{ run.entries }}</td>
             <td class="py-1 pr-4" :class="{ 'text-red-400': run.deaths > 0 }">
@@ -46,6 +50,7 @@ import { DateTime } from "luxon";
 import type { MapRun } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
 import { formatDuration, mapDisplayName } from "./map-run-format";
+import WaystoneCell from "./WaystoneCell.vue";
 
 defineProps<{
   runs: MapRun[];

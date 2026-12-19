@@ -60,6 +60,7 @@ export interface ParsedItem {
   weaponSPIRIT?: number;
   mapBlighted?: "Blighted" | "Blight-ravaged";
   mapTier?: number;
+  mapMonsterLevel?: number;
   mapPackSize?: number;
   mapItemRarity?: number;
   mapRevives?: number;

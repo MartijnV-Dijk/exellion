@@ -347,8 +347,28 @@ export type LoadZoneEvent = BaseLogEvent & {
   seed: number;
 };
 
+export interface WaystoneModifier {
+  matcher: string;
+  roll?: number;
+}
+
+export interface Waystone {
+  name: string;
+  tier: number;
+  monsterLevel: number;
+  rarity: string;
+  isCorrupted: boolean;
+  itemRarity?: number;
+  packSize?: number;
+  monsterRarity?: number;
+  dropChance?: number;
+  revives?: number;
+  modifiers: WaystoneModifier[];
+}
+
 export interface MapRun {
   id: string;
+  waystone?: Waystone;
   areaId: string;
   areaLevel: number;
   seed: number;

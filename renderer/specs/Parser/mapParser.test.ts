@@ -27,6 +27,20 @@ describe("parseMap", () => {
     },
   );
   it.each([
+    [RareMap.rawText, 14, 78],
+    [RareMapFakeAllProps.rawText, 16, 80],
+  ])(
+    "%#. Reads the monster level",
+    (rawText: string, mapTier: number, monsterLevel: number) => {
+      const sections = __testExports.itemTextToSections(rawText);
+      const parsedItem = {
+        info: { map: { tier: mapTier } },
+      } as ParsedItem;
+      __testExports.parseWaystone(sections[1], parsedItem);
+      expect(parsedItem.mapMonsterLevel).toBe(monsterLevel);
+    },
+  );
+  it.each([
     [RareMap.rawText, RareMap],
     [RareMapFakeAllProps.rawText, RareMapFakeAllProps],
     [Map8Mod.rawText, Map8Mod],

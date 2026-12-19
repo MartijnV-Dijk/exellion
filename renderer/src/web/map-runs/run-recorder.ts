@@ -1,8 +1,15 @@
-import type { ClientLogEvent, LoadZoneEvent, MapRun } from "@ipc/types";
+import type {
+  ClientLogEvent,
+  LoadZoneEvent,
+  MapRun,
+  Waystone,
+} from "@ipc/types";
 
 type Location = "map" | "side-area" | "elsewhere";
 
 const OUTSIDE_RUN_AREA = /hideout|town|^G\d+_/i;
+const WAYSTONE_MATCH_WINDOW_MS = 30 * 60_000;
+const LOG_TIMESTAMP_PRECISION_MS = 1000;
 
 export function isMapArea(areaId: string) {
   return areaId.startsWith("Map");
@@ -19,6 +26,12 @@ export class RunRecorder {
   private lastEventAt = 0;
   private isAfk = false;
   private character: string | null = null;
+  private checkedWaystone: { waystone: Waystone; checkedAt: number } | null =
+    null;
+
+  rememberCheckedWaystone(waystone: Waystone, checkedAt: number) {
+    this.checkedWaystone = { waystone, checkedAt };
+  }
 
   handle(event: ClientLogEvent): MapRun[] {
     if (event.ts < this.lastEventAt) {
@@ -114,9 +127,24 @@ export class RunRecorder {
     return changedRuns;
   }
 
+  private takeWaystoneFor(event: LoadZoneEvent): Waystone | undefined {
+    const checked = this.checkedWaystone;
+    if (!checked) return undefined;
+    const sinceCheck = event.ts - checked.checkedAt;
+    const isRecentEnough =
+      sinceCheck >= -LOG_TIMESTAMP_PRECISION_MS &&
+      sinceCheck <= WAYSTONE_MATCH_WINDOW_MS;
+    if (!isRecentEnough || checked.waystone.monsterLevel !== event.areaLevel) {
+      return undefined;
+    }
+    this.checkedWaystone = null;
+    return checked.waystone;
+  }
+
   private newRun(event: LoadZoneEvent): MapRun {
     return {
       id: `${event.seed}-${event.ts}`,
+      waystone: this.takeWaystoneFor(event),
       areaId: event.areaId,
       areaLevel: event.areaLevel,
       seed: event.seed,

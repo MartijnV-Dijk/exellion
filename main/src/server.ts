@@ -1,4 +1,4 @@
-import { WebSocketServer, type WebSocket } from "ws";
+import { WebSocketServer, WebSocket } from "ws";
 import { type AddressInfo } from "net";
 import { createServer } from "http";
 import { EventEmitter } from "events";
@@ -13,7 +13,7 @@ import type { Logger } from "./RemoteLogger";
 
 export const server = createServer();
 const websocketServer = new WebSocketServer({ noServer: true });
-let lastActiveClient: WebSocket;
+let lastActiveClient: WebSocket | undefined;
 
 addFileUploadRoutes(server);
 
@@ -66,7 +66,7 @@ export function sendEventTo(
       client.send(msg);
     }
   } else {
-    lastActiveClient.send(msg);
+    lastActiveClient?.send(msg);
   }
 }
 
@@ -95,7 +95,11 @@ export async function startServer(
   const configStore = new ConfigStore(eventPipe);
 
   websocketServer.on("connection", (socket) => {
-    lastActiveClient = socket;
+    // A new tab such as the dashboard must not take hotkey events away from the
+    // overlay; clients that handle them claim focus with "used-recently".
+    if (lastActiveClient?.readyState !== WebSocket.OPEN) {
+      lastActiveClient = socket;
+    }
     socket.on("message", (bytes) => {
       // eslint-disable-next-line @typescript-eslint/no-base-to-string
       const event = JSON.parse(bytes.toString("utf-8")) as IpcEvent;
@@ -111,10 +115,12 @@ export async function startServer(
         evBus.emit("CLIENT->MAIN::used-recently", { isOverlay: true });
       }
     });
-    sendEventTo("last-active", {
-      name: "MAIN->CLIENT::log-entry",
-      payload: { message: logger.history },
-    });
+    socket.send(
+      JSON.stringify({
+        name: "MAIN->CLIENT::log-entry",
+        payload: { message: logger.history },
+      } satisfies IpcEvent),
+    );
   });
 
   server.addListener("request", async (req, res) => {

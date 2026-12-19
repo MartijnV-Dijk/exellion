@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { ClientLogEvent, MapRun } from "@ipc/types";
+import type { ClientLogEvent, MapRun, Waystone } from "@ipc/types";
 import { RunRecorder } from "@/web/map-runs/run-recorder";
 
 const MINUTE = 60_000;
@@ -213,6 +213,61 @@ describe("RunRecorder", () => {
     expect(runs.find((run) => run.areaId === "MapMarrow")?.finished).toBe(
       false,
     );
+  });
+
+  describe("waystones", () => {
+    const tier15: Waystone = {
+      name: "Waystone (Tier 15)",
+      tier: 15,
+      monsterLevel: 79,
+      rarity: "Rare",
+      isCorrupted: false,
+      modifiers: [{ matcher: "#% more Monster Life", roll: 20 }],
+    };
+
+    it("attaches the waystone checked before the map to that run", () => {
+      recorder.rememberCheckedWaystone(tier15, START - MINUTE);
+
+      const [run] = feed(zone(0, "MapSwampTower", 2220311282, 79));
+
+      expect(run.waystone).toEqual(tier15);
+    });
+
+    it("ignores a waystone whose monster level does not match the map", () => {
+      recorder.rememberCheckedWaystone(tier15, START - MINUTE);
+
+      const [run] = feed(zone(0, "MapSwampTower", 2220311282, 80));
+
+      expect(run.waystone).toBeUndefined();
+    });
+
+    it("ignores a waystone checked more than 30 minutes before", () => {
+      recorder.rememberCheckedWaystone(tier15, START - 31 * MINUTE);
+
+      const [run] = feed(zone(0, "MapSwampTower", 2220311282, 79));
+
+      expect(run.waystone).toBeUndefined();
+    });
+
+    it("does not attach to older runs replayed from the log", () => {
+      recorder.rememberCheckedWaystone(tier15, START + 60 * MINUTE);
+
+      const [run] = feed(zone(0, "MapSwampTower", 2220311282, 79));
+
+      expect(run.waystone).toBeUndefined();
+    });
+
+    it("uses each checked waystone for one run only", () => {
+      recorder.rememberCheckedWaystone(tier15, START - MINUTE);
+
+      const runs = feed(
+        zone(0, "MapSwampTower", 2220311282, 79),
+        zone(5, "HideoutLimestone", 1, 65),
+        zone(6, "MapAugury", 118237127, 79),
+      );
+
+      expect(runs.map((run) => run.waystone?.tier)).toEqual([15, undefined]);
+    });
   });
 
   it("gives the same run the same id when replayed", () => {

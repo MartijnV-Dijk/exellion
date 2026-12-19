@@ -1,9 +1,28 @@
+import type { Waystone, WaystoneModifier } from "@ipc/types";
+
 export function mapDisplayName(areaId: string) {
   return areaId
     .replace(/^Map/, "")
     .replace(/_+$/, "")
     .replace(/_/g, " ")
     .replace(/([a-z])([A-Z])/g, "$1 $2");
+}
+
+export function waystoneModifierText({ matcher, roll }: WaystoneModifier) {
+  return roll === undefined ? matcher : matcher.replace("#", String(roll));
+}
+
+export function waystoneBonusSummary(waystone: Waystone) {
+  const bonuses: Array<[number | undefined, string]> = [
+    [waystone.itemRarity, "rarity"],
+    [waystone.packSize, "pack size"],
+    [waystone.monsterRarity, "monster rarity"],
+    [waystone.dropChance, "waystones"],
+  ];
+  return bonuses
+    .filter(([value]) => value)
+    .map(([value, label]) => `+${value}% ${label}`)
+    .join(", ");
 }
 
 export function formatDuration(milliseconds: number) {
