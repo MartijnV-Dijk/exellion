@@ -1,21 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDuration,
-  mapDisplayName,
   waystoneBonusSummary,
   waystoneModifierText,
 } from "@/dashboard/map-run-format";
-
-describe("mapDisplayName", () => {
-  it.each([
-    ["MapSwampTower", "Swamp Tower"],
-    ["MapUniqueVault", "Unique Vault"],
-    ["MapSpring_", "Spring"],
-    ["MapAugury", "Augury"],
-  ])("turns %s into %s", (areaId, expected) => {
-    expect(mapDisplayName(areaId)).toBe(expected);
-  });
-});
 
 describe("formatDuration", () => {
   it.each([

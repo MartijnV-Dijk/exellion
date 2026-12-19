@@ -30,6 +30,7 @@
       "
       >{{ logs }}</pre>
     <loading-animation />
+    <loot-toast />
     <div
       v-if="showEditingNotification"
       class="widget-default-style mx-auto mt-6 bg-blue-600 p-6 text-center text-base"
@@ -77,6 +78,9 @@ import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { useClientLog } from "@/web/client-log/client-log";
 import { useWaystoneCapture } from "@/web/map-runs/useWaystoneCapture";
+import { useLootCapture } from "@/web/map-runs/useLootCapture";
+import { useLootToast } from "@/web/map-runs/useLootToast";
+import LootToast from "@/web/map-runs/LootToast.vue";
 import DevWidget from "./DevWidget.vue";
 
 type WMID = Widget["wmId"];
@@ -84,6 +88,7 @@ type WMID = Widget["wmId"];
 export default defineComponent({
   components: {
     LoadingAnimation,
+    LootToast,
     DevWidget,
   },
   setup() {
@@ -91,6 +96,8 @@ export default defineComponent({
     useLeagues().load();
     const { handleLine } = useClientLog();
     useWaystoneCapture();
+    useLootCapture();
+    const { message: lootToastMessage } = useLootToast();
 
     const active = shallowRef(!Host.isElectron);
     const gameFocused = shallowRef(false);
@@ -277,6 +284,7 @@ export default defineComponent({
       if (!Host.isElectron) return true;
       if (active.value) return true;
       if (showEditingNotification.value) return true;
+      if (lootToastMessage.value) return true;
       if (AppConfig().logKeys) return true;
 
       return visibilityState.value.some((w) => w.isVisible);

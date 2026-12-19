@@ -9,6 +9,7 @@
             <th class="py-1 pr-4 font-normal">{{ t(":map") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":area_level") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":waystone") }}</th>
+            <th class="py-1 pr-4 font-normal">{{ t(":loot") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":time") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":portals") }}</th>
             <th class="py-1 pr-4 font-normal">{{ t(":deaths") }}</th>
@@ -22,26 +23,42 @@
               :class="{ 'text-yellow-300': !run.finished }"
             >
               <td class="whitespace-nowrap py-1 pr-4 text-gray-400">
-                {{ formatStartedAt(run.startedAt) }}
+                <button
+                  v-if="hasDetails(run)"
+                  class="flex items-center gap-2"
+                  :aria-expanded="expandedRunIds.has(run.id)"
+                  @click="toggleDetails(run.id)"
+                >
+                  <i
+                    class="fas fa-chevron-right text-xs transition-transform"
+                    :class="{ 'rotate-90': expandedRunIds.has(run.id) }"
+                  />
+                  {{ formatStartedAt(run.startedAt) }}
+                </button>
+                <span v-else class="pl-5">{{
+                  formatStartedAt(run.startedAt)
+                }}</span>
               </td>
               <td class="whitespace-nowrap py-1 pr-4">
                 {{ mapDisplayName(run.areaId) }}
               </td>
               <td class="py-1 pr-4">{{ run.areaLevel }}</td>
               <td class="py-1 pr-4">
-                <button
-                  v-if="run.waystone"
-                  class="flex items-start gap-2 text-left"
-                  :aria-expanded="expandedRunIds.has(run.id)"
-                  @click="toggleDetails(run.id)"
-                >
-                  <i
-                    class="fas fa-chevron-right mt-1 text-xs text-gray-500 transition-transform"
-                    :class="{ 'rotate-90': expandedRunIds.has(run.id) }"
-                  />
-                  <waystone-cell :waystone="run.waystone" />
-                </button>
-                <waystone-cell v-else />
+                <waystone-cell :waystone="run.waystone" />
+              </td>
+              <td class="whitespace-nowrap py-1 pr-4">
+                <template v-if="run.loot?.length">
+                  <span class="text-yellow-300">{{
+                    formatDivines(
+                      runLootDivines(run),
+                      latestLootCurrency([run]),
+                    )
+                  }}</span>
+                  <span class="block text-sm text-gray-500">{{
+                    t(":item_count", run.loot.length)
+                  }}</span>
+                </template>
+                <span v-else class="text-gray-600">{{ t(":no_loot") }}</span>
               </td>
               <td class="py-1 pr-4">{{ formatDuration(run.activeMs) }}</td>
               <td class="py-1 pr-4">{{ run.entries }}</td>
@@ -52,9 +69,18 @@
                 {{ run.sideAreas.map(mapDisplayName).join(", ") }}
               </td>
             </tr>
-            <tr v-if="run.waystone && expandedRunIds.has(run.id)">
+            <tr v-if="expandedRunIds.has(run.id)">
               <td :colspan="COLUMN_COUNT" class="bg-gray-800">
-                <waystone-details :waystone="run.waystone" />
+                <div class="flex flex-wrap gap-x-8 gap-y-2 py-2 pl-4 pr-4">
+                  <waystone-details
+                    v-if="run.waystone"
+                    :waystone="run.waystone"
+                  />
+                  <div v-if="run.loot?.length" class="min-w-0 flex-1">
+                    <h3 class="mb-1 text-sm text-gray-500">{{ t(":loot") }}</h3>
+                    <loot-list :loot="run.loot" />
+                  </div>
+                </div>
               </td>
             </tr>
           </template>
@@ -69,19 +95,30 @@ import { shallowRef, triggerRef } from "vue";
 import { DateTime } from "luxon";
 import type { MapRun } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
-import { formatDuration, mapDisplayName } from "./map-run-format";
+import { mapDisplayName } from "@/web/map-runs/map-names";
+import {
+  formatDivines,
+  latestLootCurrency,
+  runLootDivines,
+} from "@/web/map-runs/loot";
+import { formatDuration } from "./map-run-format";
 import WaystoneCell from "./WaystoneCell.vue";
 import WaystoneDetails from "./WaystoneDetails.vue";
+import LootList from "./LootList.vue";
 
 defineProps<{
   runs: MapRun[];
 }>();
 
-const COLUMN_COUNT = 8;
+const COLUMN_COUNT = 9;
 
 const { t } = useI18nNs("dashboard");
 
 const expandedRunIds = shallowRef(new Set<string>());
+
+function hasDetails(run: MapRun) {
+  return Boolean(run.waystone ?? run.loot?.length);
+}
 
 function toggleDetails(runId: string) {
   if (!expandedRunIds.value.delete(runId)) expandedRunIds.value.add(runId);

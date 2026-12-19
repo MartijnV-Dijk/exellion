@@ -1,13 +1,5 @@
 import type { Waystone, WaystoneModifier } from "@ipc/types";
 
-export function mapDisplayName(areaId: string) {
-  return areaId
-    .replace(/^Map/, "")
-    .replace(/_+$/, "")
-    .replace(/_/g, " ")
-    .replace(/([a-z])([A-Z])/g, "$1 $2");
-}
-
 export function waystoneModifierText({ matcher, roll }: WaystoneModifier) {
   return roll === undefined ? matcher : matcher.replace("#", String(roll));
 }

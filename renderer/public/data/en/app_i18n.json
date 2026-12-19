@@ -404,6 +404,8 @@
     "read_client_log": "Allow reading of Client.txt file",
     "client_log_explain": "Client.txt log file contains debugging info and chat logs. This is used to detect zone changes and player level ups.",
     "pob_build_path": "Path of Building build file",
+    "loot_hotkey": "Add item to loot",
+    "loot_hotkey_explain": "Hover an item you picked up and press this to add it, with its price, to your current or last map run on the dashboard. Stacks count in full.",
     "pob_build_path_explain": "Full path to a .xml build in your Path of Building (PoE2) Builds folder, usually Documents\\Path of Building (PoE2)\\Builds. Items you check are compared against this build.",
     "hide_overlay_on_blur": "Fully hide overlay when it loses focus instead of making it transparent.",
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering.",
@@ -432,12 +434,24 @@
     "corrupted": "corrupted",
     "modifier_count": "{0} mods",
     "no_modifiers": "No modifiers",
+    "loot": "Loot",
+    "no_loot": "None logged",
+    "no_price": "no price",
+    "item_count": "{n} item | {n} items",
+    "loot_value": "Loot value",
+    "loot_per_hour": "Loot per map hour",
     "monster_level": "Monster level",
     "item_rarity": "Item rarity",
     "pack_size": "Pack size",
     "monster_rarity": "Monster rarity",
     "waystone_drop_chance": "Waystone drop chance",
     "revives": "Revives"
+  },
+  "loot": {
+    "added": "{0} added to {1}: {2}",
+    "no_price": "no price found",
+    "no_run": "No map run yet to add this to. Enter a map first.",
+    "unreadable": "Could not read this item."
   },
   "upgrade_check": {
     "title": "Upgrade check",

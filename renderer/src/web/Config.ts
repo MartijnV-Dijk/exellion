@@ -8,6 +8,7 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
+import { ADD_LOOT_TARGET } from "./map-runs/loot-target";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -158,10 +159,13 @@ export interface Config {
   tipsFrequency: TipsFrequency;
   readClientLog: boolean; // default to false, opt-in only
   pobBuildPath: string | null;
+  lootHotkey: string | null;
 }
 
+const DEFAULT_LOOT_HOTKEY = "Ctrl + Shift + D";
+
 export const defaultConfig = (): Config => ({
-  configVersion: 38,
+  configVersion: 39,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -235,6 +239,7 @@ export const defaultConfig = (): Config => ({
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false, // default to false, opt-in only
   pobBuildPath: null,
+  lootHotkey: DEFAULT_LOOT_HOTKEY,
 });
 
 function upgradeConfig(_config: Config): Config {
@@ -720,6 +725,12 @@ function upgradeConfig(_config: Config): Config {
     config.configVersion = 38;
   }
 
+  if (config.configVersion < 39) {
+    config.lootHotkey = DEFAULT_LOOT_HOTKEY;
+
+    config.configVersion = 39;
+  }
+
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -788,6 +799,12 @@ function getConfigForHost(): HostConfig {
     actions.push({
       shortcut: itemCheck.hotkey,
       action: { type: "copy-item", target: "item-check", focusOverlay: true },
+    });
+  }
+  if (config.lootHotkey) {
+    actions.push({
+      shortcut: config.lootHotkey,
+      action: { type: "copy-item", target: ADD_LOOT_TARGET },
     });
   }
   const library = AppConfig("library") as LibraryWidget;

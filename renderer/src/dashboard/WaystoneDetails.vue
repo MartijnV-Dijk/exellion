@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-wrap gap-x-8 gap-y-2 py-2 pl-4">
+  <div class="flex flex-wrap gap-x-8 gap-y-2">
     <dl class="grid grid-cols-[auto_auto] gap-x-4 text-sm">
       <template v-for="stat in stats" :key="stat.label">
         <dt class="text-gray-500">{{ stat.label }}</dt>

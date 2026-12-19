@@ -74,3 +74,62 @@ describe("RunHistoryTable", () => {
     expect(screen.getByText("2").className).toContain("text-red-400");
   });
 });
+
+describe("RunHistoryTable loot", () => {
+  const divine = {
+    name: "Divine Orb",
+    stackSize: 1,
+    divineValue: 1,
+    currency: { abbrev: "ex", perDivine: 100 },
+    addedAt: 1,
+  };
+
+  it("shows the loot total and item count per run", () => {
+    renderWithI18n(RunHistoryTable, {
+      props: { runs: [mapRun({ loot: [divine, { ...divine, addedAt: 2 }] })] },
+    });
+
+    expect(screen.getByText("2.00 div")).toBeTruthy();
+    expect(screen.getByText("2 items")).toBeTruthy();
+  });
+
+  it("lists the loot when a run without a waystone is opened", async () => {
+    renderWithI18n(RunHistoryTable, {
+      props: { runs: [mapRun({ loot: [divine] })] },
+    });
+
+    await fireEvent.click(screen.getByRole("button"));
+
+    expect(screen.getByText("Divine Orb")).toBeTruthy();
+  });
+
+  it("says when no loot was logged", () => {
+    renderWithI18n(RunHistoryTable, { props: { runs: [mapRun()] } });
+
+    expect(screen.getByText("None logged")).toBeTruthy();
+  });
+});
+
+describe("RunHistoryTable item count", () => {
+  it("uses the singular for one item", () => {
+    renderWithI18n(RunHistoryTable, {
+      props: {
+        runs: [
+          mapRun({
+            loot: [
+              {
+                name: "Chaos Orb",
+                stackSize: 4,
+                divineValue: 0.004,
+                currency: { abbrev: "ex", perDivine: 100 },
+                addedAt: 1,
+              },
+            ],
+          }),
+        ],
+      },
+    });
+
+    expect(screen.getByText("1 item")).toBeTruthy();
+  });
+});

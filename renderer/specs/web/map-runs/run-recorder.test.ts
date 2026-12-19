@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { ClientLogEvent, MapRun, Waystone } from "@ipc/types";
+import type { ClientLogEvent, LootItem, MapRun, Waystone } from "@ipc/types";
 import { RunRecorder } from "@/web/map-runs/run-recorder";
 
 const MINUTE = 60_000;
@@ -267,6 +267,58 @@ describe("RunRecorder", () => {
       );
 
       expect(runs.map((run) => run.waystone?.tier)).toEqual([15, undefined]);
+    });
+  });
+
+  describe("loot", () => {
+    const exalts: LootItem = {
+      name: "Exalted Orb",
+      stackSize: 3,
+      divineValue: 0.01,
+      currency: { abbrev: "ex", perDivine: 100 },
+      addedAt: START + 5 * MINUTE,
+    };
+
+    it("adds loot to the run you are in", () => {
+      feed(zone(0, "MapSwampTower", 2220311282));
+
+      const run = recorder.addLoot(exalts);
+
+      expect(run?.loot).toEqual([exalts]);
+    });
+
+    it("adds loot to the last run after you return to the hideout", () => {
+      feed(
+        zone(0, "MapSwampTower", 2220311282),
+        zone(5, "HideoutLimestone", 1, 65),
+      );
+
+      expect(recorder.addLoot(exalts)?.areaId).toBe("MapSwampTower");
+    });
+
+    it("keeps adding to the same run", () => {
+      feed(zone(0, "MapSwampTower", 2220311282));
+      recorder.addLoot(exalts);
+
+      const run = recorder.addLoot({ ...exalts, name: "Divine Orb" });
+
+      expect(run?.loot?.map((item) => item.name)).toEqual([
+        "Exalted Orb",
+        "Divine Orb",
+      ]);
+    });
+
+    it("has nowhere to put loot before any map", () => {
+      expect(recorder.addLoot(exalts)).toBeNull();
+    });
+
+    it("keeps loot on the run while it continues", () => {
+      feed(zone(0, "MapSwampTower", 2220311282));
+      recorder.addLoot(exalts);
+
+      const [run] = feed(zone(6, "HideoutLimestone", 1, 65));
+
+      expect(run.loot).toEqual([exalts]);
     });
   });
 

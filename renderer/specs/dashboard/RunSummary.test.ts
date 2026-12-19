@@ -41,3 +41,43 @@ describe("RunSummary", () => {
     ).toBe("0:00");
   });
 });
+
+describe("RunSummary loot", () => {
+  it("shows loot value and loot per map hour", () => {
+    renderWithI18n(RunSummary, {
+      props: {
+        title: "Today",
+        runs: [
+          mapRun({
+            id: "a",
+            activeMs: 30 * 60_000,
+            loot: [
+              {
+                name: "Divine Orb",
+                stackSize: 1,
+                divineValue: 1,
+                currency: { abbrev: "ex", perDivine: 100 },
+                addedAt: 1,
+              },
+            ],
+          }),
+        ],
+      },
+    });
+
+    expect(screen.getByText("Loot value").nextElementSibling?.textContent).toBe(
+      "1.00 div",
+    );
+    expect(
+      screen.getByText("Loot per map hour").nextElementSibling?.textContent,
+    ).toBe("2.00 div");
+  });
+
+  it("shows a dash when no loot was logged", () => {
+    renderWithI18n(RunSummary, { props: { title: "Today", runs: [mapRun()] } });
+
+    expect(screen.getByText("Loot value").nextElementSibling?.textContent).toBe(
+      "–",
+    );
+  });
+});

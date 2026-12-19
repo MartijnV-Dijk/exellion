@@ -1,6 +1,7 @@
 import type {
   ClientLogEvent,
   LoadZoneEvent,
+  LootItem,
   MapRun,
   Waystone,
 } from "@ipc/types";
@@ -16,7 +17,11 @@ export function isMapArea(areaId: string) {
 }
 
 function snapshot(run: MapRun): MapRun {
-  return { ...run, sideAreas: [...run.sideAreas] };
+  return {
+    ...run,
+    sideAreas: [...run.sideAreas],
+    loot: run.loot && [...run.loot],
+  };
 }
 
 export class RunRecorder {
@@ -31,6 +36,13 @@ export class RunRecorder {
 
   rememberCheckedWaystone(waystone: Waystone, checkedAt: number) {
     this.checkedWaystone = { waystone, checkedAt };
+  }
+
+  addLoot(loot: LootItem): MapRun | null {
+    const run = this.currentRun;
+    if (!run || run.finished) return null;
+    run.loot = [...(run.loot ?? []), loot];
+    return snapshot(run);
   }
 
   handle(event: ClientLogEvent): MapRun[] {

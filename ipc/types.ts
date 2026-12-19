@@ -366,9 +366,18 @@ export interface Waystone {
   modifiers: WaystoneModifier[];
 }
 
+export interface LootItem {
+  name: string;
+  stackSize: number;
+  divineValue: number | null;
+  currency: { abbrev: string; perDivine: number } | null;
+  addedAt: number;
+}
+
 export interface MapRun {
   id: string;
   waystone?: Waystone;
+  loot?: LootItem[];
   areaId: string;
   areaLevel: number;
   seed: number;

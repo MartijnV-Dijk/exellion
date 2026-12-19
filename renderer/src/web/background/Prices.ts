@@ -237,9 +237,13 @@ export const usePoeninja = createGlobalState(() => {
     }
   }
 
-  function queuePricesFetch() {
+  async function loadPricesForUse() {
     lastInterestTime = Date.now();
-    load();
+    await load();
+  }
+
+  function queuePricesFetch() {
+    loadPricesForUse();
   }
 
   function selectedLeagueToUrl(proxy: boolean): string {
@@ -457,6 +461,7 @@ export const usePoeninja = createGlobalState(() => {
     findPriceByQuery,
     autoCurrency,
     queuePricesFetch,
+    loadPricesForUse,
     cachedCurrencyByQuery,
     initialLoading: () => isLoading.value && !PRICES_DB.length,
     availableCoreCurrencies: readonly(availableCoreCurrencies),

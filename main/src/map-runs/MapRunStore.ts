@@ -11,6 +11,7 @@ import { app } from "electron";
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { MapRun } from "../../../ipc/types";
+import { keepAddedDetails } from "./keep-added-details";
 
 const MAX_LINES_PER_RUN_BEFORE_COMPACTING = 3;
 
@@ -98,8 +99,13 @@ export class MapRunStore {
     return `[${[...this.serializedRunById.values()].join(",")}]`;
   }
 
-  private record(run: unknown) {
-    if (!isMapRun(run)) return;
+  private record(incoming: unknown) {
+    if (!isMapRun(incoming)) return;
+    const storedLine = this.serializedRunById.get(incoming.id);
+    const run = keepAddedDetails(
+      incoming,
+      storedLine ? (JSON.parse(storedLine) as MapRun) : undefined,
+    );
     const serialized = JSON.stringify(run);
     if (this.serializedRunById.get(run.id) === serialized) return;
     this.serializedRunById.set(run.id, serialized);

@@ -121,6 +121,13 @@
         {{ t(":pob_build_path_explain") }}
       </div>
     </div>
+    <div class="mb-4">
+      <div class="mb-1 flex items-center gap-2">
+        {{ t(":loot_hotkey") }}
+        <hotkey-input v-model="lootHotkey" class="w-48" />
+      </div>
+      <div class="italic text-gray-500">{{ t(":loot_hotkey_explain") }}</div>
+    </div>
     <div class="mb-4" :class="{ 'rounded bg-slate-800 p-2': enableAlphas }">
       <ui-checkbox class="mb-4" v-model="enableAlphas">{{
         t(":enable_alphas")
@@ -140,12 +147,13 @@ import { defineComponent, computed, ref, watch } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import HotkeyInput from "./HotkeyInput.vue";
 import { configModelValue, configProp } from "./utils";
 import { AppConfig } from "@/web/Config";
 
 export default defineComponent({
   name: "settings.general",
-  components: { UiRadio, UiCheckbox },
+  components: { UiRadio, UiCheckbox, HotkeyInput },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("settings");
@@ -264,6 +272,7 @@ export default defineComponent({
       windowTitle: configModelValue(() => props.config, "windowTitle"),
       enableAlphas: configModelValue(() => props.config, "enableAlphas"),
       readClientLog: configModelValue(() => props.config, "readClientLog"),
+      lootHotkey: configModelValue(() => props.config, "lootHotkey"),
       pobBuildPath: computed<string>({
         get: () => props.config.pobBuildPath ?? "",
         set(value) {

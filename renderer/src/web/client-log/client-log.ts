@@ -1,7 +1,7 @@
 import { createGlobalState } from "@vueuse/core";
 import { readonly, shallowRef } from "vue";
 import { Host } from "@/web/background/IPC";
-import type { ClientLogEvent, Waystone } from "@ipc/types";
+import type { ClientLogEvent, LootItem, MapRun, Waystone } from "@ipc/types";
 import {
   ClientLogInfoType,
   getClientLogParseVersion,
@@ -93,9 +93,17 @@ export const useClientLog = createGlobalState(() => {
     runRecorder.rememberCheckedWaystone(waystone, Date.now());
   }
 
+  function addLoot(loot: LootItem): MapRun | null {
+    const run = runRecorder.addLoot(loot);
+    if (run)
+      Host.sendEvent({ name: "CLIENT->MAIN::map-run", payload: { run } });
+    return run;
+  }
+
   return {
     handleLine,
     rememberCheckedWaystone,
+    addLoot,
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
     zoneName: readonly(zoneName),
