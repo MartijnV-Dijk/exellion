@@ -5,6 +5,7 @@ import { guessFileLocation } from "./utils";
 import { ServerEvents } from "../server";
 import { Logger } from "../RemoteLogger";
 import { FileWriter } from "./FileWriter";
+import { LogLineSplitter } from "./LogLineSplitter";
 
 const POSSIBLE_PATH =
   process.platform === "win32"
@@ -44,6 +45,7 @@ export class GameLogWatcher {
     file: fs.FileHandle;
     isReading: boolean;
     readBuff: Buffer;
+    lineSplitter: LogLineSplitter;
   } | null = null;
 
   constructor(
@@ -57,6 +59,7 @@ export class GameLogWatcher {
         if (!this._state.isReading) {
           this.fileWriter.flushClientLogFile();
           this._state.offset = 0;
+          this._state.lineSplitter.reset();
           this._state.isReading = true;
           this.readToEOF();
         } else {
@@ -119,6 +122,7 @@ export class GameLogWatcher {
         offset: stats.size,
         isReading: false,
         readBuff: Buffer.allocUnsafe(64 * 1024),
+        lineSplitter: new LogLineSplitter(),
       };
     } catch {
       this.logger.write("error [GameLogWatcher] Failed to watch file.");
@@ -135,19 +139,17 @@ export class GameLogWatcher {
   private async readToEOF() {
     if (!this._state) return;
 
-    const { file, readBuff, offset } = this._state;
+    const { file, readBuff, offset, lineSplitter } = this._state;
     const { bytesRead } = await file.read(readBuff, 0, readBuff.length, offset);
 
     if (bytesRead) {
-      const str = readBuff.toString("utf8", 0, bytesRead);
-      const lines = str
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line.length);
-      this.server.sendEventTo("broadcast", {
-        name: "MAIN->CLIENT::game-log",
-        payload: { lines },
-      });
+      const lines = lineSplitter.push(readBuff.subarray(0, bytesRead));
+      if (lines.length) {
+        this.server.sendEventTo("broadcast", {
+          name: "MAIN->CLIENT::game-log",
+          payload: { lines },
+        });
+      }
     }
 
     if (bytesRead) {

@@ -11,7 +11,8 @@
     "fix": "eslint src --fix",
     "check-types": "tsc --noemit",
     "format": "prettier . --write ",
-    "pob-compare": "node build/pob-compare.mjs"
+    "pob-compare": "node build/pob-compare.mjs",
+    "test": "vitest run --dir specs"
   },
   "author": {
     "name": "Martijn van Dijk"
@@ -36,11 +37,12 @@
     "electron-devtools-installer": "^4.0.0",
     "electron-updater": "^6.8.3",
     "esbuild": "^0.28.0",
-    "ini": "^6.0.0",
     "eslint-config-prettier": "^9.1.0",
+    "ini": "^6.0.0",
     "patch-package": "^8.0.1",
     "prettier": "3.4.2",
     "typescript": "5.9.x",
+    "vitest": "^4.1.11",
     "ws": "^8.16.0"
   },
   "optionalDependencies": {
