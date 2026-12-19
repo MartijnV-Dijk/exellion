@@ -25,6 +25,7 @@ extraResources:
 extraMetadata:
   main: "main.js"
 nsis:
+  artifactName: "${productName}-Setup-${version}.${ext}"
   oneClick: false
   allowToChangeInstallationDirectory: true
 win:

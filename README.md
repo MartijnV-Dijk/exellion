@@ -6,7 +6,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 ## Install (Windows)
 
-1. Download `Exellion Setup <version>.exe` from the [latest release](https://github.com/MartijnV-Dijk/exellion/releases/latest).
+1. Download `Exellion-Setup-<version>.exe` from the [latest release](https://github.com/MartijnV-Dijk/exellion/releases/latest).
 2. The installer is not code-signed, so Windows shows "Windows protected your PC". Click "More info", then "Run anyway".
 3. Run Path of Exile 2 in windowed or borderless fullscreen. When Exellion is running, press Shift+Space in game to open the overlay, then the cog for Settings.
 4. In Settings, General: check the league, turn on "Allow reading of Client.txt file" (and set the path to the game's `logs\Client.txt` if the game is not on drive C), and set "Path of Building build file" to a `.xml` build from your Path of Building (PoE2) Builds folder.
