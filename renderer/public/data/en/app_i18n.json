@@ -423,7 +423,12 @@
     "resistance_drop": "{0} drops to {1}%",
     "show_changes": "Show all {0} changes",
     "hide_changes": "Hide changes",
-    "minion": "Minion"
+    "minion": "Minion",
+    "equipped_this": "I equipped this",
+    "compared_with": "Compared with {0},",
+    "saved_ago": "saved {0}",
+    "equipped_since_save": "Equipped since then: {0}.",
+    "use_pob_file": "Use the PoB file again"
   },
   "price_check": {
     "name": "Price check",

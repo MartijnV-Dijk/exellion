@@ -13,11 +13,18 @@ interface CompareRequest {
   itemText: string;
 }
 
-type WorkerRequest = LoadRequest | CompareRequest;
+interface EquipRequest {
+  cmd: "equip";
+  itemText: string;
+  slot: string;
+}
 
-type WorkerResult<Request extends WorkerRequest> = Request extends LoadRequest
-  ? { build: PobBuildSummary }
-  : PobItemComparison;
+type WorkerRequest = LoadRequest | CompareRequest | EquipRequest;
+
+type WorkerResult<Request extends WorkerRequest> =
+  Request extends CompareRequest
+    ? PobItemComparison
+    : { build: PobBuildSummary };
 
 type WorkerResponse =
   | { id: number; ok: true }
@@ -37,11 +44,13 @@ export class PobWorker {
   private nextRequestId = 1;
   private readonly pendingRequests = new Map<number, PendingRequest>();
   private buildPath: string | null = null;
+  private equipsSinceLoad: EquipRequest[] = [];
 
   constructor(private readonly pobDir: string) {}
 
   async loadBuild(buildPath: string): Promise<PobBuildSummary> {
     this.buildPath = buildPath;
+    this.equipsSinceLoad = [];
     this.started ??= this.spawnWorker();
     await this.started;
     const { build } = await this.send({ cmd: "load", buildPath });
@@ -49,10 +58,22 @@ export class PobWorker {
   }
 
   async compareItem(itemText: string): Promise<PobItemComparison> {
-    this.started ??= this.restartWithLastBuild();
-    await this.started;
+    await this.ensureRunning();
     const { item, slots } = await this.send({ cmd: "compare", itemText });
     return { item, slots };
+  }
+
+  async equipItem(itemText: string, slot: string): Promise<PobBuildSummary> {
+    await this.ensureRunning();
+    const equip: EquipRequest = { cmd: "equip", itemText, slot };
+    const { build } = await this.send(equip);
+    this.equipsSinceLoad.push(equip);
+    return build;
+  }
+
+  private async ensureRunning() {
+    this.started ??= this.restartWithLastBuild();
+    await this.started;
   }
 
   stop() {
@@ -63,8 +84,10 @@ export class PobWorker {
 
   private async restartWithLastBuild() {
     await this.spawnWorker();
-    if (this.buildPath) {
-      await this.send({ cmd: "load", buildPath: this.buildPath });
+    if (!this.buildPath) return;
+    await this.send({ cmd: "load", buildPath: this.buildPath });
+    for (const equip of this.equipsSinceLoad) {
+      await this.send(equip);
     }
   }
 

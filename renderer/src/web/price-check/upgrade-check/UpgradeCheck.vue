@@ -12,6 +12,7 @@
       {{ state.error }}
     </p>
     <template v-else-if="state.status === 'done'">
+      <build-status-line :build="state.build" @reload="reloadBuild" />
       <p v-if="!state.comparison.slots.length" class="text-gray-500">
         {{ t(":no_slots") }}
       </p>
@@ -19,6 +20,7 @@
         v-for="slotComparison in state.comparison.slots"
         :key="slotComparison.slot"
         :comparison="slotComparison"
+        @equip="equip"
       />
     </template>
   </section>
@@ -30,6 +32,7 @@ import { AppConfig } from "@/web/Config";
 import { useI18nNs } from "@/web/i18n";
 import { ItemCategory, type ParsedItem } from "@/parser";
 import { ACCESSORY, ARMOUR, WEAPON } from "@/parser/meta";
+import BuildStatusLine from "./BuildStatusLine.vue";
 import UpgradeSlotResult from "./UpgradeSlotResult.vue";
 import { usePobComparison } from "./usePobComparison";
 
@@ -56,7 +59,7 @@ const isEquippable = computed(
     !props.item.isUnidentified,
 );
 
-const { state } = usePobComparison(() =>
+const { state, equip, reloadBuild } = usePobComparison(() =>
   buildPath.value && isEquippable.value ? props.item.rawText : null,
 );
 </script>

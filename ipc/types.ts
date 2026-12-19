@@ -54,6 +54,12 @@ export interface PobBuildSummary {
   };
 }
 
+export interface PobBuildStatus {
+  name: string;
+  savedAt: number;
+  equippedSinceSave: Array<{ slot: string; itemName: string }>;
+}
+
 export interface ShortcutAction {
   shortcut: string;
   keepModKeys?: true;
@@ -256,13 +262,16 @@ type IpcPobCompare = Event<
   {
     requestId: string;
     itemText: string;
+    beforeCompare?:
+      | { action: "equip"; slot: string }
+      | { action: "reload-build" };
   }
 >;
 
 type IpcPobComparison = Event<
   "MAIN->CLIENT::pob-comparison",
   { requestId: string } & (
-    | { ok: true; comparison: PobItemComparison }
+    | { ok: true; comparison: PobItemComparison; build: PobBuildStatus }
     | { ok: false; error: string }
   )
 >;

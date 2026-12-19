@@ -107,4 +107,18 @@ describe("UpgradeSlotResult", () => {
     expect(screen.getByText("Minion")).toBeTruthy();
     expect(screen.getByText("Show all 5 changes")).toBeTruthy();
   });
+
+  it("asks to equip the item in this slot", async () => {
+    const { emitted } = renderSlot(ringOneComparison);
+
+    await fireEvent.click(screen.getByText("I equipped this"));
+
+    expect(emitted().equip).toEqual([["Ring 1"]]);
+  });
+
+  it("offers no equip when the item changes nothing in this slot", () => {
+    renderSlot({ ...ringOneComparison, player: [] });
+
+    expect(screen.queryByText("I equipped this")).toBeNull();
+  });
 });

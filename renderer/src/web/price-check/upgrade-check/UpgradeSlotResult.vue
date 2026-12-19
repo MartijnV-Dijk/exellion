@@ -28,15 +28,18 @@
       <i class="fas fa-exclamation-triangle" />
       {{ t(":resistance_drop", [drop.label, drop.after]) }}
     </p>
-    <button
-      v-if="changeCount"
-      class="self-start text-sm text-gray-400 underline"
-      @click="showAllChanges = !showAllChanges"
-    >
-      {{
-        showAllChanges ? t(":hide_changes") : t(":show_changes", [changeCount])
-      }}
-    </button>
+    <div v-if="changeCount" class="flex justify-between text-sm text-gray-400">
+      <button class="underline" @click="showAllChanges = !showAllChanges">
+        {{
+          showAllChanges
+            ? t(":hide_changes")
+            : t(":show_changes", [changeCount])
+        }}
+      </button>
+      <button class="underline" @click="emit('equip', comparison.slot)">
+        {{ t(":equipped_this") }}
+      </button>
+    </div>
     <div v-show="showAllChanges" class="rounded bg-gray-800 px-2 py-1">
       <ul>
         <stat-change-row
@@ -68,6 +71,10 @@ import { summariseSlot, type UpgradeVerdict } from "./upgrade-verdict";
 
 const props = defineProps<{
   comparison: PobSlotComparison;
+}>();
+
+const emit = defineEmits<{
+  (event: "equip", slot: string): void;
 }>();
 
 const { t } = useI18nNs("upgrade_check");

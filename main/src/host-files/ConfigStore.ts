@@ -8,7 +8,7 @@ export class ConfigStore {
   private cfgPath = path.join(
     app.getPath("userData"),
     "apt-data",
-    "config.json",
+    process.env.VITE_DEV_SERVER_URL ? "config.dev.json" : "config.json",
   );
 
   constructor(server: ServerEvents) {
@@ -30,8 +30,6 @@ export class ConfigStore {
   }
 
   private async save(contents: string, tmp: boolean) {
-    if (process.env.VITE_DEV_SERVER_URL) return;
-
     if (tmp && !this.isTmpFile) {
       this.cfgPath += ".tmp";
       this.isTmpFile = true;

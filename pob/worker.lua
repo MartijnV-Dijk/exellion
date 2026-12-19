@@ -137,16 +137,42 @@ local function loadBuild(request)
 	return { build = summariseBuild() }
 end
 
-local function compareItem(request)
+local function requireLoadedBuild()
 	if not build.calcsTab.mainOutput then
 		error("No build loaded, send a load request first", 0)
 	end
-	local item = new("Item"):Item(request.itemText)
+end
+
+local function parseItem(itemText)
+	local item = new("Item"):Item(itemText)
 	if not item.base then
 		error("PoB does not recognise this item's base type", 0)
 	end
 	item:NormaliseQuality()
 	item:BuildModList()
+	return item
+end
+
+-- Mirrors ItemsTabClass:EquipItemInSet: the build only recalculates on the next frame.
+local function equipItem(request)
+	requireLoadedBuild()
+	local item = parseItem(request.itemText)
+	local itemsTab = build.itemsTab
+	local slot = itemsTab.slots[request.slot]
+	if not slot or not itemsTab:IsItemValidForSlot(item, request.slot) then
+		error("This item does not fit " .. tostring(request.slot), 0)
+	end
+	itemsTab:AddItem(item, true)
+	slot:SetSelItemId(item.id)
+	itemsTab:PopulateSlots()
+	build.buildFlag = true
+	runCallback("OnFrame")
+	return { build = summariseBuild() }
+end
+
+local function compareItem(request)
+	requireLoadedBuild()
+	local item = parseItem(request.itemText)
 
 	local itemsTab = build.itemsTab
 	local calcFunc, baseOutput = build.calcsTab:GetMiscCalculator()
@@ -169,7 +195,7 @@ local function compareItem(request)
 	}
 end
 
-local handlers = { load = loadBuild, compare = compareItem }
+local handlers = { load = loadBuild, compare = compareItem, equip = equipItem }
 
 local function handleLine(line)
 	local request, _, decodeError = dkjson.decode(line)
