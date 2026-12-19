@@ -26,7 +26,7 @@ describe("RunHistoryTable", () => {
     expect(screen.getByText("Augury")).toBeTruthy();
     expect(screen.getByText("Spring")).toBeTruthy();
     expect(screen.getByText("10:00")).toBeTruthy();
-    expect(screen.getByText("Abyss_Depths2")).toBeTruthy();
+    expect(screen.getByText("Abyss Depths2")).toBeTruthy();
   });
 
   it("highlights the run still in progress and runs with deaths", () => {

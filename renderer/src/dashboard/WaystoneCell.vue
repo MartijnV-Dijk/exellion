@@ -1,11 +1,13 @@
 <template>
   <span v-if="!waystone" class="text-gray-600">{{ t(":not_checked") }}</span>
   <span v-else :title="modifierList" class="cursor-help">
-    {{ t(":waystone_tier", [waystone.tier]) }}
-    <span :class="rarityClass">{{ waystone.rarity }}</span>
-    <span v-if="waystone.isCorrupted" class="text-red-400">{{
-      t(":corrupted")
-    }}</span>
+    <span class="flex gap-1">
+      <span>{{ t(":waystone_tier", [waystone.tier]) }}</span>
+      <span :class="rarityClass">{{ waystone.rarity }}</span>
+      <span v-if="waystone.isCorrupted" class="text-red-400">{{
+        t(":corrupted")
+      }}</span>
+    </span>
     <span class="block text-sm text-gray-500">{{ details }}</span>
   </span>
 </template>

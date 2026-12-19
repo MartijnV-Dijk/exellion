@@ -22,10 +22,12 @@
             class="border-t border-gray-800"
             :class="{ 'text-yellow-300': !run.finished }"
           >
-            <td class="py-1 pr-4 text-gray-400">
+            <td class="whitespace-nowrap py-1 pr-4 text-gray-400">
               {{ formatStartedAt(run.startedAt) }}
             </td>
-            <td class="py-1 pr-4">{{ mapDisplayName(run.areaId) }}</td>
+            <td class="whitespace-nowrap py-1 pr-4">
+              {{ mapDisplayName(run.areaId) }}
+            </td>
             <td class="py-1 pr-4">{{ run.areaLevel }}</td>
             <td class="py-1 pr-4">
               <waystone-cell :waystone="run.waystone" />
@@ -36,7 +38,7 @@
               {{ run.deaths }}
             </td>
             <td class="py-1 text-gray-400">
-              {{ run.sideAreas.join(", ") }}
+              {{ run.sideAreas.map(mapDisplayName).join(", ") }}
             </td>
           </tr>
         </tbody>
