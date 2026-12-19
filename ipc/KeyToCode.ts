@@ -258,3 +258,17 @@ export function isModKey (key: string) {
     key === 'Alt'
   )
 }
+
+const MOUSE_BUTTON_NAMES: Record<number, string> = {
+  4: 'Mouse4',
+  5: 'Mouse5'
+}
+
+export function mouseButtonToHotkey (button: number, ctrl: boolean, shift: boolean, alt: boolean): string | null {
+  const name = MOUSE_BUTTON_NAMES[button]
+  return name ? hotkeyToString([name], ctrl, shift, alt) : null
+}
+
+export function isMouseHotkey (hotkey: string) {
+  return hotkey.split(' + ').some(key => key.startsWith('Mouse'))
+}

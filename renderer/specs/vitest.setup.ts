@@ -161,6 +161,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     hideOverlayOnBlur: false,
     pobBuildPath: null,
     lootHotkey: null,
+    priceTagHotkey: null,
   };
 
   mockConfig = { ...defaultConfig, ...overrides };

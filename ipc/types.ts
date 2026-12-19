@@ -144,7 +144,8 @@ export type IpcEvent =
   | IpcPobCompare
   | IpcPobComparison
   | IpcMapRunRecorded
-  | IpcMapRunStored;
+  | IpcMapRunStored
+  | IpcEscapeInGame;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -281,6 +282,8 @@ type IpcPobComparison = Event<
 type IpcMapRunRecorded = Event<"CLIENT->MAIN::map-run", { run: MapRun }>;
 
 type IpcMapRunStored = Event<"MAIN->CLIENT::map-run", { run: MapRun }>;
+
+type IpcEscapeInGame = Event<"MAIN->CLIENT::escape-in-game">;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 

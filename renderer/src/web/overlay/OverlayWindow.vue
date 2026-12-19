@@ -31,6 +31,7 @@
       >{{ logs }}</pre>
     <loading-animation />
     <loot-toast />
+    <price-tags />
     <div
       v-if="showEditingNotification"
       class="widget-default-style mx-auto mt-6 bg-blue-600 p-6 text-center text-base"
@@ -81,6 +82,9 @@ import { useWaystoneCapture } from "@/web/map-runs/useWaystoneCapture";
 import { useLootCapture } from "@/web/map-runs/useLootCapture";
 import { useLootToast } from "@/web/map-runs/useLootToast";
 import LootToast from "@/web/map-runs/LootToast.vue";
+import PriceTags from "@/web/price-tags/PriceTags.vue";
+import { usePriceTagCapture } from "@/web/price-tags/usePriceTagCapture";
+import { usePriceTags } from "@/web/price-tags/usePriceTags";
 import DevWidget from "./DevWidget.vue";
 
 type WMID = Widget["wmId"];
@@ -89,6 +93,7 @@ export default defineComponent({
   components: {
     LoadingAnimation,
     LootToast,
+    PriceTags,
     DevWidget,
   },
   setup() {
@@ -98,6 +103,8 @@ export default defineComponent({
     useWaystoneCapture();
     useLootCapture();
     const { message: lootToastMessage } = useLootToast();
+    usePriceTagCapture();
+    const { tags: priceTags } = usePriceTags();
 
     const active = shallowRef(!Host.isElectron);
     const gameFocused = shallowRef(false);
@@ -285,6 +292,7 @@ export default defineComponent({
       if (active.value) return true;
       if (showEditingNotification.value) return true;
       if (lootToastMessage.value) return true;
+      if (priceTags.value.length) return true;
       if (AppConfig().logKeys) return true;
 
       return visibilityState.value.some((w) => w.isVisible);

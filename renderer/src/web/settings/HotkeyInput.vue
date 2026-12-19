@@ -2,6 +2,7 @@
   <input
     @keyup="handleKeyup"
     @keydown.prevent
+    @mousedown="handleMousedown"
     :placeholder="modelValue || t('settings.no_key')"
     :class="{ 'placeholder-red-400': !modelValue }"
     class="font-poe rounded bg-gray-900 px-1 text-center"
@@ -11,7 +12,10 @@
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import { useI18n } from "vue-i18n";
-import { KeyToCode, hotkeyToString } from "@ipc/KeyToCode";
+import { KeyToCode, hotkeyToString, mouseButtonToHotkey } from "@ipc/KeyToCode";
+
+// Browsers count mouse buttons from 0, the global keyboard hook from 1.
+const toHookButton = (domButton: number) => domButton + 1;
 
 export default defineComponent({
   emits: ["update:modelValue"],
@@ -32,8 +36,25 @@ export default defineComponent({
   setup(props, ctx) {
     const { t } = useI18n();
 
+    function emitHotkey(hotkey: string) {
+      if (hotkey.includes("F12")) return;
+      if (props.noModKeys && hotkey.includes("+")) return;
+      ctx.emit("update:modelValue", hotkey);
+    }
+
     return {
       t,
+      handleMousedown(e: MouseEvent) {
+        const hotkey = mouseButtonToHotkey(
+          toHookButton(e.button),
+          e.ctrlKey,
+          e.shiftKey,
+          e.altKey,
+        );
+        if (!hotkey) return;
+        e.preventDefault();
+        emitHotkey(hotkey);
+      },
       handleKeyup(e: KeyboardEvent) {
         e.preventDefault();
         e.stopPropagation();
@@ -56,10 +77,7 @@ export default defineComponent({
         }
 
         if ((KeyToCode as Record<string, number>)[code]) {
-          code = hotkeyToString([code], ctrlKey, shiftKey, altKey);
-          if (code.includes("F12")) return;
-          if (props.noModKeys && code.includes("+")) return;
-          ctx.emit("update:modelValue", code);
+          emitHotkey(hotkeyToString([code], ctrlKey, shiftKey, altKey));
         }
       },
     };

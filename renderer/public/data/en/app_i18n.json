@@ -406,6 +406,8 @@
     "pob_build_path": "Path of Building build file",
     "loot_hotkey": "Add item to loot",
     "loot_hotkey_explain": "Hover an item you picked up and press this to add it, with its price, to your current or last map run on the dashboard. Stacks count in full.",
+    "price_tag_hotkey": "Price tag",
+    "price_tag_hotkey_explain": "Hover an item and press this to pin its poe.ninja price on top of it, for example to compare ritual rewards or vendor items. Click the field and press a mouse side button to use that instead of a key. Tags clear with Escape, when you change area, or after five quiet minutes.",
     "pob_build_path_explain": "Full path to a .xml build in your Path of Building (PoE2) Builds folder, usually Documents\\Path of Building (PoE2)\\Builds. Items you check are compared against this build.",
     "hide_overlay_on_blur": "Fully hide overlay when it loses focus instead of making it transparent.",
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering.",
@@ -446,6 +448,9 @@
     "monster_rarity": "Monster rarity",
     "waystone_drop_chance": "Waystone drop chance",
     "revives": "Revives"
+  },
+  "price_tags": {
+    "no_price": "no price"
   },
   "loot": {
     "added": "{0} added to {1}: {2}",

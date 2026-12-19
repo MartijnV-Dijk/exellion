@@ -8,7 +8,7 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
-import { ADD_LOOT_TARGET } from "./map-runs/loot-target";
+import { ADD_LOOT_TARGET, PRICE_TAG_TARGET } from "./item-targets";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -160,12 +160,14 @@ export interface Config {
   readClientLog: boolean; // default to false, opt-in only
   pobBuildPath: string | null;
   lootHotkey: string | null;
+  priceTagHotkey: string | null;
 }
 
 const DEFAULT_LOOT_HOTKEY = "Ctrl + Shift + D";
+const DEFAULT_PRICE_TAG_HOTKEY = "Alt + D";
 
 export const defaultConfig = (): Config => ({
-  configVersion: 39,
+  configVersion: 40,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -240,6 +242,7 @@ export const defaultConfig = (): Config => ({
   readClientLog: false, // default to false, opt-in only
   pobBuildPath: null,
   lootHotkey: DEFAULT_LOOT_HOTKEY,
+  priceTagHotkey: DEFAULT_PRICE_TAG_HOTKEY,
 });
 
 function upgradeConfig(_config: Config): Config {
@@ -731,6 +734,12 @@ function upgradeConfig(_config: Config): Config {
     config.configVersion = 39;
   }
 
+  if (config.configVersion < 40) {
+    config.priceTagHotkey = DEFAULT_PRICE_TAG_HOTKEY;
+
+    config.configVersion = 40;
+  }
+
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -805,6 +814,12 @@ function getConfigForHost(): HostConfig {
     actions.push({
       shortcut: config.lootHotkey,
       action: { type: "copy-item", target: ADD_LOOT_TARGET },
+    });
+  }
+  if (config.priceTagHotkey) {
+    actions.push({
+      shortcut: config.priceTagHotkey,
+      action: { type: "copy-item", target: PRICE_TAG_TARGET },
     });
   }
   const library = AppConfig("library") as LibraryWidget;

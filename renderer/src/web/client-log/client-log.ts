@@ -17,6 +17,7 @@ export const useClientLog = createGlobalState(() => {
   const zoneName = shallowRef<string>("G1_1"); // default to riverbank
   const playerLevel = shallowRef<number>(1);
   const lastCharacter = shallowRef<string>("");
+  const lastZoneLoadAt = shallowRef(0);
   let gameStartMillis = 0;
   let logParseVersion = 0; // UPDATE ME IF GAME LOG FORMAT CHANGES, so the default is correct for current game version
 
@@ -56,6 +57,7 @@ export const useClientLog = createGlobalState(() => {
     if (data.type === ClientLogInfoType.GameStart) {
       gameStartMillis = data.ms;
     } else if (data.type === ClientLogInfoType.LoadZone) {
+      lastZoneLoadAt.value = data.ts;
       // ignore town/hideout for purpose of level tracking
       if (!(data.zone.includes("town") || data.zone.includes("hideout"))) {
         if (data.zone === "g1_1") {
@@ -107,6 +109,7 @@ export const useClientLog = createGlobalState(() => {
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
     zoneName: readonly(zoneName),
+    lastZoneLoadAt: readonly(lastZoneLoadAt),
     setPlayerLevel,
     testOnlyResetGameMillis,
   };

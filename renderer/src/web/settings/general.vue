@@ -128,6 +128,15 @@
       </div>
       <div class="italic text-gray-500">{{ t(":loot_hotkey_explain") }}</div>
     </div>
+    <div class="mb-4">
+      <div class="mb-1 flex items-center gap-2">
+        {{ t(":price_tag_hotkey") }}
+        <hotkey-input v-model="priceTagHotkey" class="w-48" />
+      </div>
+      <div class="italic text-gray-500">
+        {{ t(":price_tag_hotkey_explain") }}
+      </div>
+    </div>
     <div class="mb-4" :class="{ 'rounded bg-slate-800 p-2': enableAlphas }">
       <ui-checkbox class="mb-4" v-model="enableAlphas">{{
         t(":enable_alphas")
@@ -273,6 +282,7 @@ export default defineComponent({
       enableAlphas: configModelValue(() => props.config, "enableAlphas"),
       readClientLog: configModelValue(() => props.config, "readClientLog"),
       lootHotkey: configModelValue(() => props.config, "lootHotkey"),
+      priceTagHotkey: configModelValue(() => props.config, "priceTagHotkey"),
       pobBuildPath: computed<string>({
         get: () => props.config.pobBuildPath ?? "",
         set(value) {
