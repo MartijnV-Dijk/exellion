@@ -128,7 +128,12 @@ async function checkAppStarts() {
     execFileSync("taskkill", ["/PID", String(app.pid), "/T", "/F"], {
       stdio: "ignore",
     });
-    rmSync(userDataDir, { recursive: true, force: true });
+    rmSync(userDataDir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 500,
+    });
   }
 }
 
