@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, screen } from "@testing-library/vue";
 import type { PobSlotComparison } from "@ipc/types";
 import UpgradeSlotResult from "@/web/price-check/upgrade-check/UpgradeSlotResult.vue";
-import { renderWithI18n } from "./render-with-i18n";
+import { renderWithI18n } from "@specs/render-with-i18n";
 
 const ringOneComparison: PobSlotComparison = {
   slot: "Ring 1",

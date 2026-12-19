@@ -142,7 +142,9 @@ export type IpcEvent =
   | IpcWriteToFile
   | IpcReparseLog
   | IpcPobCompare
-  | IpcPobComparison;
+  | IpcPobComparison
+  | IpcMapRunRecorded
+  | IpcMapRunStored;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -276,6 +278,10 @@ type IpcPobComparison = Event<
   )
 >;
 
+type IpcMapRunRecorded = Event<"CLIENT->MAIN::map-run", { run: MapRun }>;
+
+type IpcMapRunStored = Event<"MAIN->CLIENT::map-run", { run: MapRun }>;
+
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 
 // Hotkeyable actions are defined in `ShortcutAction`.
@@ -336,9 +342,25 @@ export type GeneralLogEvent = BaseLogEvent & {
 export type LoadZoneEvent = BaseLogEvent & {
   type: "load-zone";
   zone: string;
+  areaId: string;
   areaLevel: number;
   seed: number;
 };
+
+export interface MapRun {
+  id: string;
+  areaId: string;
+  areaLevel: number;
+  seed: number;
+  character: string | null;
+  startedAt: number;
+  lastActiveAt: number;
+  activeMs: number;
+  entries: number;
+  deaths: number;
+  sideAreas: string[];
+  finished: boolean;
+}
 
 export type LevelUpEvent = BaseLogEvent & {
   type: "level-up";

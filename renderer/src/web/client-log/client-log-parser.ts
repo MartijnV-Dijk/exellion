@@ -223,6 +223,7 @@ function parseLogVersion0(
         ...data,
         type: ClientLogInfoType.LoadZone,
         zone: zone,
+        areaId: match.groups!.zone,
         areaLevel: Number.parseInt(match.groups!.area_level, 10),
         seed: Number.parseInt(match.groups!.seed, 10),
       };

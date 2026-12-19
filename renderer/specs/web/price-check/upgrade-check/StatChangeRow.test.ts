@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/vue";
 import type { PobStatChange } from "@ipc/types";
 import StatChangeRow from "@/web/price-check/upgrade-check/StatChangeRow.vue";
-import { renderWithI18n } from "./render-with-i18n";
+import { renderWithI18n } from "@specs/render-with-i18n";
 
 function renderRow(change: PobStatChange) {
   return renderWithI18n(StatChangeRow, { props: { change } });

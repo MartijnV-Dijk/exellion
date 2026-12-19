@@ -409,6 +409,24 @@
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering.",
     "alpha_beta_coe": "Use beta.craftofexile.com"
   },
+  "dashboard": {
+    "title": "Exellion dashboard",
+    "import_history": "Import history from Client.txt",
+    "no_runs": "No map runs yet. Turn on \"Allow reading of Client.txt file\" in the overlay's Settings, General, then run a map or import your history.",
+    "today": "Today",
+    "all_time": "All time",
+    "maps_run": "Maps run",
+    "time_in_maps": "Time in maps",
+    "average_run": "Average run",
+    "deaths": "Deaths",
+    "recent_runs": "Recent runs",
+    "started": "Started",
+    "map": "Map",
+    "area_level": "Level",
+    "time": "Time",
+    "portals": "Portals",
+    "side_areas": "Side areas"
+  },
   "upgrade_check": {
     "title": "Upgrade check",
     "no_build": "Set your Path of Building build in Settings, General to see if this item is an upgrade.",

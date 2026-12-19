@@ -50,6 +50,15 @@ export class AppTray {
           shell.openExternal(`http://localhost:${this.serverPort}`);
         },
       },
+      {
+        label: "Open Dashboard",
+        click: () => {
+          const origin =
+            process.env.VITE_DEV_SERVER_URL ??
+            `http://localhost:${this.serverPort}`;
+          shell.openExternal(`${origin}/dashboard.html`);
+        },
+      },
       { type: "separator" },
       {
         label: "Open config folder",

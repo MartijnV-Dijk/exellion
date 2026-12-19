@@ -9,6 +9,12 @@ export default defineConfig({
     target: "esnext",
     assetsInlineLimit: 0,
     sourcemap: true,
+    rollupOptions: {
+      input: {
+        overlay: path.resolve(__dirname, "index.html"),
+        dashboard: path.resolve(__dirname, "dashboard.html"),
+      },
+    },
   },
   optimizeDeps: {
     esbuildOptions: { target: "esnext" },
@@ -36,7 +42,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "^/(config|uploads|proxy)": { target: "http://127.0.0.1:8584" },
+      "^/(config|uploads|proxy|map-runs)": { target: "http://127.0.0.1:8584" },
       "/events": { ws: true, target: "http://127.0.0.1:8584" },
     },
   },

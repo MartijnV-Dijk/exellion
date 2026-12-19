@@ -280,7 +280,7 @@ flowchart LR
       <li><div><h3>Headless PoB spike <span class="chip good">Done</span></h3><p>A command-line Lua script: give it a build XML and an item text file, get back a JSON diff. This proves the riskiest part before touching any overlay code.</p></div></li>
       <li><div><h3>Fork, rename, wire up <span class="chip good">Done</span></h3><p>Exiled Exchange 2 copied into its own repo as Exellion, with upstream-only files removed. The Electron main process starts the PoB worker, loads the build set in Settings, restarts the worker if it crashes, and answers <code>pob-compare</code> requests from the window over the existing IPC. A setup script fetches PoB and prepares its LuaJIT.</p></div></li>
       <li><div><h3>Upgrade panel <span class="chip good">Done</span></h3><p>An "Upgrade check" panel above the price search, for weapons, armour, jewellery, flasks and charms. Each slot gets a verdict (upgrade, downgrade, trade-off or no real change) from damage and effective HP, the key stats, a warning when a resistance drops below cap, and the full list one click away. Still to add: choosing which stats count.</p></div></li>
-      <li><div><h3>Make the verdict trustworthy</h3><p>Watch the PoB file, add the "I equipped this" button, show how old the build is, handle weapon swap sets, jewels and charms, and flag resistances that drop below cap.</p></div></li>
+      <li><div><h3>Make the verdict trustworthy <span class="chip good">Partly done</span></h3><p>Done: the build reloads when PoB saves it, the panel shows which build it compared with and how old it is, and "I equipped this" updates the worker's copy of the build with an undo. Still to handle: weapon swap sets, jewels and charms, and flag resistances that drop below cap.</p></div></li>
       <li><div><h3>Ship</h3><p>Package with LuaJIT and PoB included, and auto-update.</p></div></li>
       <li><div><h3>Character API</h3><p>Once GGG accepts new applications: register, add the browser login, and switch the character source to the API.</p></div></li>
     </ol>
@@ -295,6 +295,38 @@ flowchart LR
       <div class="risk"><h3>Patch day</h3><p>Every league start breaks something: item text format, PoB data, poe.ninja league names. Pinning versions and failing loudly beats guessing.</p></div>
       <div class="risk"><h3>Rare item prices</h3><p>Rares have no fixed price. The trade search gives a range from similar listings, which is a hint, not a quote.</p></div>
     </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Next feature · second monitor</span>
+    <h2>Dashboard: map runs, loot and what to farm</h2>
+    <p>A page you open in any browser tab on your second monitor (or a phone on the same network), served by Exellion itself and updated live. It keeps a long-term history of your map runs so it can tell you which maps and which waystone modifiers pay best per hour. Wealth tracking is left out until GGG reopens app registration.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>What</th><th>Where it comes from</th><th>Limit</th></tr></thead>
+        <tbody>
+          <tr><td>Map runs: start, end, time spent, deaths, area level</td><td>Client.txt: each zone load carries the area name, level and an instance seed, so leaving to the hideout and coming back is still one run</td><td>Needs "read Client.txt" switched on in settings</td></tr>
+          <tr><td>Waystone modifiers per run</td><td>The waystone you check with the hotkey before opening the map, matched to the next map you enter at that area level</td><td>Only for waystones you check first</td></tr>
+          <tr><td>Loot per run</td><td>Items you price-check during or right after the run, with their price at that moment</td><td>The game gives no way to see drops automatically without screen reading or memory reading, which are off limits. Loot you don't check isn't counted</td></tr>
+          <tr><td>Leveling</td><td>Level-ups, zone times and deaths from Client.txt</td><td>XP itself is not in the log, only level-ups</td></tr>
+          <tr><td>Build snapshot</td><td>The PoB worker: DPS, effective HP, resistances, plus items equipped since the save</td><td>As current as your PoB file</td></tr>
+          <tr><td>Price check history</td><td>Every check, with price and upgrade verdict</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="plain">
+      <li>History is stored as append-only JSON lines files in Exellion's data folder: easy to back up, no database to install.</li>
+      <li>"Best maps" and "best modifiers" rank by loot value per hour of map time, and say how many runs each number rests on. A modifier is judged by comparing runs with it against runs without it, so it needs dozens of runs before it means much.</li>
+      <li>Loot values depend on prices, so moving price data to poe.ninja directly (instead of Exiled Exchange 2's server) comes before the loot milestone.</li>
+    </ul>
+    <ol class="milestones">
+      <li><div><h3>Run recorder and dashboard page</h3><p>Turn Client.txt events into map runs and sessions, store them, and show the live session on a dashboard page: current map, time in map, runs today, average run time, deaths.</p></div></li>
+      <li><div><h3>Waystone capture</h3><p>Record the checked waystone's tier, rarity and modifiers and attach them to the run that follows.</p></div></li>
+      <li><div><h3>Loot logging</h3><p>Attribute checked items to the current run with their price; switch prices to poe.ninja directly first.</p></div></li>
+      <li><div><h3>What to farm</h3><p>Rank maps and modifiers by loot per hour across all history, with sample sizes and a warning on thin data.</p></div></li>
+      <li><div><h3>Leveling, build and history panels</h3><p>Level progress and act times, the PoB build snapshot, and the price check history.</p></div></li>
+    </ol>
+    <p>Open question: should loot count every item you check during a run, or only items you mark with an "add to loot" button? The first needs no extra clicks but also counts items you only looked at.</p>
   </section>
 
   <section>

@@ -17,6 +17,7 @@ import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
 import { UpgradeChecker } from "./pob/UpgradeChecker";
+import { MapRunStore } from "./map-runs/MapRunStore";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -74,6 +75,7 @@ let tray: AppTray;
     const fileWriter = new FileWriter(eventPipe, logger);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
     const upgradeChecker = new UpgradeChecker(eventPipe, logger);
+    await MapRunStore.create(server, eventPipe, logger);
 
     if (process.env.VITE_DEV_SERVER_URL) {
       try {

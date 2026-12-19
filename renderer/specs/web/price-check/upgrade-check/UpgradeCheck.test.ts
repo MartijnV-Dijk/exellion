@@ -11,7 +11,7 @@ import { Host } from "@/web/background/IPC";
 import { ItemCategory, type ParsedItem } from "@/parser";
 import UpgradeCheck from "@/web/price-check/upgrade-check/UpgradeCheck.vue";
 import { defaultConfigMock } from "../../../vitest.setup";
-import { renderWithI18n } from "./render-with-i18n";
+import { renderWithI18n } from "@specs/render-with-i18n";
 
 type ComparisonResponse = IpcEventPayload<"MAIN->CLIENT::pob-comparison">;
 type CompareRequest = IpcEventPayload<"CLIENT->MAIN::pob-compare">;

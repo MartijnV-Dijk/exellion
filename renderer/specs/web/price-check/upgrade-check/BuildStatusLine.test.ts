@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, screen } from "@testing-library/vue";
 import type { PobBuildStatus } from "@ipc/types";
 import BuildStatusLine from "@/web/price-check/upgrade-check/BuildStatusLine.vue";
-import { renderWithI18n } from "./render-with-i18n";
+import { renderWithI18n } from "@specs/render-with-i18n";
 
 const HOUR_MS = 60 * 60 * 1000;
 

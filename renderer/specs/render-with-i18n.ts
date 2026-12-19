@@ -6,7 +6,7 @@ import type { Component } from "vue";
 
 const englishMessages = JSON.parse(
   readFileSync(
-    path.resolve(__dirname, "../../../../public/data/en/app_i18n.json"),
+    path.resolve(__dirname, "../public/data/en/app_i18n.json"),
     "utf8",
   ),
 );

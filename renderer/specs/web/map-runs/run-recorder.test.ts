@@ -1,0 +1,227 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { ClientLogEvent, MapRun } from "@ipc/types";
+import { RunRecorder } from "@/web/map-runs/run-recorder";
+
+const MINUTE = 60_000;
+const START = Date.parse("2025/12/22 13:00:00");
+
+function zone(
+  minute: number,
+  areaId: string,
+  seed: number,
+  areaLevel = 79,
+): ClientLogEvent {
+  return {
+    ts: START + minute * MINUTE,
+    ms: 0,
+    type: "load-zone",
+    zone: areaId.toLowerCase(),
+    areaId,
+    areaLevel,
+    seed,
+  };
+}
+
+function death(minute: number): ClientLogEvent {
+  return {
+    ts: START + minute * MINUTE,
+    ms: 0,
+    type: "player-death",
+    charName: "Shadow",
+  };
+}
+
+function levelUp(minute: number, charName: string): ClientLogEvent {
+  return {
+    ts: START + minute * MINUTE,
+    ms: 0,
+    type: "level-up",
+    charName,
+    charClass: "Shadow",
+    level: 94,
+  };
+}
+
+function gameStart(minute: number): ClientLogEvent {
+  return { ts: START + minute * MINUTE, ms: 0, type: "game-start" };
+}
+
+function afk(minute: number, isAfk: boolean): ClientLogEvent {
+  return { ts: START + minute * MINUTE, ms: 0, type: "afk", isAfk };
+}
+
+describe("RunRecorder", () => {
+  let recorder: RunRecorder;
+  let latestRuns: Map<string, MapRun>;
+
+  function feed(...events: ClientLogEvent[]) {
+    for (const event of events) {
+      for (const run of recorder.handle(event)) latestRuns.set(run.id, run);
+    }
+    return [...latestRuns.values()];
+  }
+
+  beforeEach(() => {
+    recorder = new RunRecorder();
+    latestRuns = new Map();
+  });
+
+  it("starts a run when you enter a map", () => {
+    const [run] = feed(zone(0, "MapSwampTower", 2220311282));
+
+    expect(run).toMatchObject({
+      areaId: "MapSwampTower",
+      areaLevel: 79,
+      seed: 2220311282,
+      startedAt: START,
+      entries: 1,
+      finished: false,
+    });
+  });
+
+  it("counts only time spent in the map, not in the hideout", () => {
+    const [run] = feed(
+      zone(0, "MapSwampTower", 2220311282),
+      zone(3, "HideoutLimestone", 1, 65),
+      zone(4, "MapSwampTower", 2220311282),
+      zone(6, "HideoutLimestone", 1, 65),
+    );
+
+    expect(run.activeMs).toBe(5 * MINUTE);
+    expect(run.entries).toBe(2);
+    expect(run.lastActiveAt).toBe(START + 6 * MINUTE);
+  });
+
+  it("counts side areas entered from the map as part of the run", () => {
+    const [run] = feed(
+      zone(0, "MapAugury", 118237127, 80),
+      zone(7, "Abyss_Depths2", 2651466307, 81),
+      zone(9, "MapAugury", 118237127, 80),
+      zone(10, "HideoutLimestone", 1, 65),
+    );
+
+    expect(run.activeMs).toBe(10 * MINUTE);
+    expect(run.sideAreas).toEqual(["Abyss_Depths2"]);
+  });
+
+  it("does not count areas entered from the hideout", () => {
+    const [run] = feed(
+      zone(0, "MapAugury", 118237127, 80),
+      zone(2, "HideoutLimestone", 1, 65),
+      zone(3, "Abyss_Hub", 3769464375, 22),
+      zone(5, "HideoutLimestone", 1, 65),
+    );
+
+    expect(run.activeMs).toBe(2 * MINUTE);
+    expect(run.sideAreas).toEqual([]);
+  });
+
+  it("does not count campaign zones reached from a map", () => {
+    const [run] = feed(
+      zone(0, "MapCanyon", 2126886773, 80),
+      zone(4, "G2_13", 3743321833, 38),
+      zone(30, "HideoutLimestone", 1, 65),
+    );
+
+    expect(run.activeMs).toBe(4 * MINUTE);
+    expect(run.sideAreas).toEqual([]);
+  });
+
+  it("pauses the clock while you are AFK in a map", () => {
+    const [run] = feed(
+      zone(0, "MapPenitentiary", 2564434450, 80),
+      afk(15, true),
+      afk(122, false),
+      zone(131, "HideoutLimestone", 1, 65),
+    );
+
+    expect(run.activeMs).toBe(24 * MINUTE);
+  });
+
+  it("resumes the clock when a zone loads while still marked AFK", () => {
+    const [run] = feed(
+      zone(0, "MapPenitentiary", 2564434450, 80),
+      afk(5, true),
+      zone(60, "HideoutLimestone", 1, 65),
+      zone(61, "MapPenitentiary", 2564434450, 80),
+      zone(64, "HideoutLimestone", 1, 65),
+    );
+
+    expect(run.activeMs).toBe(8 * MINUTE);
+  });
+
+  it("finishes a run when a different map starts", () => {
+    const runs = feed(
+      zone(0, "MapAugury", 1992657014),
+      zone(2, "HideoutLimestone", 1, 65),
+      zone(6, "MapSpring_", 3195294041, 80),
+    );
+
+    expect(runs.map((run) => [run.areaId, run.finished])).toEqual([
+      ["MapAugury", true],
+      ["MapSpring_", false],
+    ]);
+  });
+
+  it("treats the same map with a new seed as a new run", () => {
+    const runs = feed(
+      zone(0, "MapAugury", 2826756982, 80),
+      zone(1, "HideoutLimestone", 1, 65),
+      zone(2, "MapAugury", 4258805958),
+    );
+
+    expect(runs).toHaveLength(2);
+  });
+
+  it("counts deaths in the map but not in the hideout", () => {
+    const [run] = feed(
+      zone(0, "MapMarrow", 2909389944, 80),
+      death(1),
+      zone(2, "HideoutLimestone", 1, 65),
+      death(3),
+    );
+
+    expect(run.deaths).toBe(1);
+  });
+
+  it("tags the run with the last character that levelled up", () => {
+    const [run] = feed(
+      levelUp(0, "Shadow"),
+      zone(1, "MapMarrow", 2909389944, 80),
+    );
+
+    expect(run.character).toBe("Shadow");
+  });
+
+  it("stops the clock at the last log line when the game restarts mid-map", () => {
+    const [run] = feed(
+      zone(0, "MapRiverhold", 433559990, 80),
+      death(4),
+      gameStart(30),
+      zone(31, "HideoutLimestone", 1, 65),
+    );
+
+    expect(run.activeMs).toBe(4 * MINUTE);
+  });
+
+  it("starts over when the log is replayed from the beginning", () => {
+    feed(zone(10, "MapMarrow", 2909389944, 80));
+
+    const runs = feed(zone(0, "MapAugury", 118237127, 80));
+
+    expect(runs.find((run) => run.areaId === "MapAugury")?.entries).toBe(1);
+    expect(runs.find((run) => run.areaId === "MapMarrow")?.finished).toBe(
+      false,
+    );
+  });
+
+  it("gives the same run the same id when replayed", () => {
+    const [firstRun] = feed(zone(0, "MapMarrow", 2909389944, 80));
+    recorder = new RunRecorder();
+    latestRuns = new Map();
+
+    const [replayedRun] = feed(zone(0, "MapMarrow", 2909389944, 80));
+
+    expect(replayedRun.id).toBe(firstRun.id);
+  });
+});
