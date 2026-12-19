@@ -85,6 +85,7 @@
             :item="item.value"
             @identify="handleIdentification($event)"
           />
+          <upgrade-check :item="item.value" />
           <checked-item
             v-if="isLeagueSelected"
             :item="item.value"
@@ -144,6 +145,7 @@ import { useI18n } from "vue-i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import CheckedItem from "./CheckedItem.vue";
+import UpgradeCheck from "./upgrade-check/UpgradeCheck.vue";
 import BackgroundInfo from "./BackgroundInfo.vue";
 import { MainProcess, Host } from "@/web/background/IPC";
 import { usePoeninja } from "../background/Prices";
@@ -214,6 +216,7 @@ export default defineComponent({
   components: {
     AppTitleBar,
     CheckedItem,
+    UpgradeCheck,
     UnidentifiedResolver,
     BackgroundInfo,
     RelatedItems,
@@ -355,7 +358,7 @@ export default defineComponent({
 
     const leagues = useLeagues();
     const title = computed(
-      () => leagues.selectedId.value || "Exiled Exchange 2",
+      () => leagues.selectedId.value || "Exellion",
     );
     const stableOrbCost = computed(() =>
       xchgRate.value ? Math.round(xchgRate.value) : null,

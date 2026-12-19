@@ -23,8 +23,9 @@ yarn-error.log*
 # Electron-builder output
 /dist_electron
 
-# vitepress
-docs/.vitepress/dist
-docs/.vitepress/cache
 
 *.bin
+
+# Path of Building runtime, created by pob/setup.mjs
+pob/bin/
+pob/PathOfBuilding-PoE2/

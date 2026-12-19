@@ -1,0 +1,15 @@
+Item Class: Rings
+Rarity: Rare
+Dusk Spiral
+Sapphire Ring
+--------
+Requirements:
+Level: 24
+--------
+Item Level: 40
+--------
++21% to Cold Resistance (implicit)
+--------
++42 to maximum Life
++12% to Fire Resistance
+--------

@@ -1,6 +1,6 @@
 publish:
   - "github"
-productName: "Exiled Exchange 2"
+productName: "Exellion"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3
@@ -12,6 +12,15 @@ files:
     filter: ["main.js", "vision.js"]
   - from: "../renderer/dist"
     to: "."
+extraResources:
+  - from: "../pob"
+    to: "pob"
+    filter:
+      - "worker.lua"
+      - "bin/**"
+      - "PathOfBuilding-PoE2/LICENSE.md"
+      - "PathOfBuilding-PoE2/src/**"
+      - "PathOfBuilding-PoE2/runtime/lua/**"
 extraMetadata:
   main: "main.js"
 nsis:

@@ -2,18 +2,18 @@
   <div class="flex h-full flex-col items-center p-2">
     <div class="mb-4 flex flex-col items-center p-2">
       <img class="h-12 w-12" src="/images/jeweler.png" />
-      <p class="text-base">Exiled Exchange 2</p>
+      <p class="text-base">Exellion</p>
       <p class="">{{ t("app.version", [version]) }}</p>
       <div class="flex gap-2">
         <a
           class="border-b"
-          href="https://github.com/Kvan7/exiled-exchange-2/releases"
+          href="https://github.com/MartijnV-Dijk/exellion/releases"
           target="_blank"
           >{{ t("app.release_notes") }}</a
         >
         <a
           class="border-b"
-          href="https://github.com/Kvan7/exiled-exchange-2/issues"
+          href="https://github.com/MartijnV-Dijk/exellion/issues"
           target="_blank"
           >{{ t("app.report_bug") }}</a
         >
@@ -73,7 +73,7 @@ function checkForUpdates() {
 }
 
 function openDownloadPage() {
-  window.open("https://github.com/Kvan7/exiled-exchange-2/releases");
+  window.open("https://github.com/MartijnV-Dijk/exellion/releases");
 }
 
 function quitAndInstall() {

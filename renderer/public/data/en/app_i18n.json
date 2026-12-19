@@ -403,9 +403,27 @@
     "tip_number_header": "Tip #{0}",
     "read_client_log": "Allow reading of Client.txt file",
     "client_log_explain": "Client.txt log file contains debugging info and chat logs. This is used to detect zone changes and player level ups.",
+    "pob_build_path": "Path of Building build file",
+    "pob_build_path_explain": "Full path to a .xml build in your Path of Building (PoE2) Builds folder, usually Documents\\Path of Building (PoE2)\\Builds. Items you check are compared against this build.",
     "hide_overlay_on_blur": "Fully hide overlay when it loses focus instead of making it transparent.",
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering.",
     "alpha_beta_coe": "Use beta.craftofexile.com"
+  },
+  "upgrade_check": {
+    "title": "Upgrade check",
+    "no_build": "Set your Path of Building build in Settings, General to see if this item is an upgrade.",
+    "checking": "Checking against your build...",
+    "no_slots": "Your build has no slot for this item.",
+    "replacing": "replacing {0}",
+    "empty_slot": "an empty slot",
+    "verdict_upgrade": "Upgrade",
+    "verdict_downgrade": "Downgrade",
+    "verdict_trade-off": "Trade-off",
+    "verdict_no-change": "No real change",
+    "resistance_drop": "{0} drops to {1}%",
+    "show_changes": "Show all {0} changes",
+    "hide_changes": "Hide changes",
+    "minion": "Minion"
   },
   "price_check": {
     "name": "Price check",

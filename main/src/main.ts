@@ -16,6 +16,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
+import { UpgradeChecker } from "./pob/UpgradeChecker";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -72,6 +73,7 @@ let tray: AppTray;
     const _httpProxy = new HttpProxy(server, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
+    const upgradeChecker = new UpgradeChecker(eventPipe, logger);
 
     if (process.env.VITE_DEV_SERVER_URL) {
       try {
@@ -122,6 +124,7 @@ let tray: AppTray;
             appUpdater.checkAtStartup();
             tray.overlayKey = cfg.overlayKey;
             fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
+            void upgradeChecker.useBuild(cfg.pobBuildPath);
           },
         );
         uIOhook.start();

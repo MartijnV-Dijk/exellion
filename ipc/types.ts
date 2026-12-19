@@ -13,6 +13,45 @@ export interface HostConfig {
   libraryOutputPath: string | null;
   initialDelay: number;
   hideOverlayOnBlur: boolean;
+  pobBuildPath: string | null;
+}
+
+export interface PobStatChange {
+  stat: string;
+  label: string;
+  before: number;
+  after: number;
+  diff: number;
+  percent?: number;
+  better: boolean;
+}
+
+export interface PobSlotComparison {
+  slot: string;
+  label: string;
+  replacing: string | null;
+  player: PobStatChange[];
+  minion?: PobStatChange[];
+}
+
+export interface PobItemComparison {
+  item: { name: string; base: string; rarity: string; type: string };
+  slots: PobSlotComparison[];
+}
+
+export interface PobBuildSummary {
+  name: string;
+  className: string;
+  ascendancy?: string;
+  level: number;
+  mainSkill?: string;
+  stats: {
+    fullDps?: number;
+    combinedDps?: number;
+    life?: number;
+    energyShield?: number;
+    totalEhp?: number;
+  };
 }
 
 export interface ShortcutAction {
@@ -95,7 +134,9 @@ export type IpcEvent =
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
-  | IpcReparseLog;
+  | IpcReparseLog
+  | IpcPobCompare
+  | IpcPobComparison;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -209,6 +250,22 @@ type IpcGameLog = Event<
 >;
 
 type IpcReparseLog = Event<"CLIENT->MAIN::re-parse-log">;
+
+type IpcPobCompare = Event<
+  "CLIENT->MAIN::pob-compare",
+  {
+    requestId: string;
+    itemText: string;
+  }
+>;
+
+type IpcPobComparison = Event<
+  "MAIN->CLIENT::pob-comparison",
+  { requestId: string } & (
+    | { ok: true; comparison: PobItemComparison }
+    | { ok: false; error: string }
+  )
+>;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 

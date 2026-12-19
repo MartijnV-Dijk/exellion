@@ -1,30 +1,54 @@
 # How this works
 
-There are 2 main parts of the app:
+Exellion has three parts:
 
-1. renderer: this is the HTML/Javascript-based UI rendered within the Electron container. This runs Vue.js, a React-like Javascript framework for rendering front-end.
-2. main: includes the main app (written in Electron). Handles keyboard shortcuts, brings up the UI and overlays.
+1. `renderer`: the Vue UI shown inside the Electron overlay window.
+2. `main`: the Electron app. Handles keyboard shortcuts, the overlay window, and talks to the game and to Path of Building.
+3. `pob`: a headless Path of Building worker that `main` starts as a child process for the upgrade check. See [pob/README.md](./pob/README.md).
 
-Note that these 2 both depend on each other, and one cannot run without the other.
+`renderer` and `main` need each other to run. `pob` is only needed for the upgrade check.
 
 # How to develop
 
-The most up-to-date instructions can always be derived from CI:
+Once, prepare the Path of Building runtime (Windows only for now, needs `git` and a stock LuaJIT):
 
-[.github/workflows/main.yml](https://github.com/Kvan7/exiled-exchange-2/blob/master/.github/workflows/main.yml)
+```shell
+node pob/setup.mjs
+```
 
-Here's what that looks like as of 2023-12-03.
+Then:
 
 ```shell
 cd renderer
 npm install
-npm run make-index-files
 npm run dev
 
 # In a second shell
 cd main
 npm install
 npm run dev
+```
+
+In the overlay, open Settings, General, and set "Path of Building build file" to a `.xml` build from your Path of Building (PoE2) Builds folder.
+
+To try the upgrade check without the overlay:
+
+```shell
+cd main
+npm run pob-compare -- "<path to build>.xml" ../pob/samples/ring-strong.txt
+```
+
+## Checks
+
+```shell
+cd main
+npm run check-types
+npm run lint
+
+cd ../renderer
+npm run check-types
+npm run lint
+npx vitest run
 ```
 
 ## Formatting
@@ -37,35 +61,16 @@ npm run format
 # How to build
 
 ```shell
+node pob/setup.mjs
+
 cd renderer
 npm install
-npm run make-index-files
 npm run build
 
 cd ../main
 npm install
 npm run build
-# We want to sign with a distribution certificate to ensure other users can
-# install without errors
-CSC_NAME="Certificate name in Keychain" npm run package
+npm run package
 ```
 
-# How to release a build
-
-1. Commit all changes
-2. Bump version in `main/package.json`
-3. `npm i` in renderer & main (update `package-lock.json` with new version)
-4. `npm run build` in renderer & main
-5. Stage & commit bumped version
-6. `git push`
-7. `git tag vX.X.X`
-8. `git push origin vX.X.X`
-9. Open release page, create release with tag & title as text of tag & save as draft
-
-# How to build yourself
-
-```shell
-sh testUpdate.sh
-```
-
-Read the contents of `testUpdate.sh` to understand what it does. Running random scripts from the internet is not recommended so you really should read the code before running it.
+The packaged app includes the PoB worker, PoB's Lua sources and the patched LuaJIT from `pob/` (see `extraResources` in `main/electron-builder.yml`).

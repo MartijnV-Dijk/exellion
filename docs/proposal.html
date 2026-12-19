@@ -1,0 +1,324 @@
+<title>PoE2 Upgrade Overlay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, a mock overlay up top, then design sections in build order */
+:root {
+  --bg: #f3f2ef;
+  --surface: #ffffff;
+  --fg: #23211d;
+  --muted: #6b665c;
+  --line: #ddd8cc;
+  --accent: #9a4f1c;
+  --accent-soft: #f4e4d6;
+  --good: #2f7a3a;
+  --bad: #b3362b;
+  --rare: #8a6d00;
+  --item-bg: #1b1a18;
+  --item-fg: #c9c3b4;
+  --item-mod: #8a8fe0;
+  --item-head: #e3c45a;
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161513; --surface: #1f1d1a; --fg: #e9e5dc; --muted: #a39c8e; --line: #36322c;
+    --accent: #e08a4c; --accent-soft: #3a2618; --good: #6cc27a; --bad: #f07a6e; --rare: #e3c45a;
+    --item-bg: #0e0d0c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161513; --surface: #1f1d1a; --fg: #e9e5dc; --muted: #a39c8e; --line: #36322c;
+  --accent: #e08a4c; --accent-soft: #3a2618; --good: #6cc27a; --bad: #f07a6e; --rare: #e3c45a;
+  --item-bg: #0e0d0c; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 15.5px; line-height: 1.6;
+}
+.page {
+  max-width: 820px; margin: 0 auto;
+  padding-block: 48px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 52px;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.65rem; font-weight: 600; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.eyebrow { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.lede { font-size: 1.1rem; color: var(--muted); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.meta { font-size: 0.85rem; color: var(--muted); }
+
+/* mock overlay */
+.mock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+@media (max-width: 680px) { .mock { grid-template-columns: minmax(0, 1fr); } }
+.item {
+  background: var(--item-bg); color: var(--item-fg); font-family: var(--font-mono); font-size: 0.78rem;
+  line-height: 1.5; padding: 14px 16px; border-radius: 6px; margin: 0; overflow-x: auto; white-space: pre;
+}
+.item .h { color: var(--item-head); }
+.item .m { color: var(--item-mod); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.panel-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.price { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; color: var(--rare); }
+.small { font-size: 0.8rem; color: var(--muted); }
+.diffs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.diffs .up { color: var(--good); font-weight: 600; text-align: right; }
+.diffs .down { color: var(--bad); font-weight: 600; text-align: right; }
+.diffs .flat { color: var(--muted); text-align: right; }
+.chip { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; letter-spacing: 0.02em; }
+.chip.good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.chip.warn { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.example-note { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+
+/* recommendation */
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; display: flex; flex-direction: column; gap: 10px; }
+.callout strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; min-width: 560px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.diagram pre.mermaid { margin: 0; background: transparent; }
+
+.milestones { display: flex; flex-direction: column; gap: 0; list-style: none; margin: 0; padding: 0; counter-reset: ms; }
+.milestones li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); counter-increment: ms; }
+.milestones li::before { content: "M" counter(ms); font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+.milestones li div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.risks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 680px) { .risks { grid-template-columns: minmax(0, 1fr); } }
+.risk { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
+.risk p { font-size: 0.9rem; color: var(--muted); }
+
+.sources { font-size: 0.85rem; color: var(--muted); }
+.sources ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Proposal · Path of Exile 2 upgrade overlay</span>
+    <h1>Exellion</h1>
+    <p class="lede">Hover an item, press one key, and see two answers on top of the game: what it is worth, and whether it makes your character stronger according to your own Path of Building file.</p>
+    <span class="meta">Researched 19 December 2026 · PoB PoE2 v0.26.0 · Exiled Exchange 2 active as of 18 December 2026</span>
+  </header>
+
+  <section aria-label="What the overlay shows">
+    <div class="mock">
+<pre class="item"><span class="h">Item Class: Rings
+Rarity: Rare
+Gloom Loop
+Sapphire Ring</span>
+--------
+Requirements:
+Level: 52
+--------
+Item Level: 74
+--------
+<span class="m">+14% to Cold Resistance (implicit)</span>
+--------
+<span class="m">+68 to maximum Life
++31% to Fire Resistance
++12% to Lightning Resistance
+Adds 4 to 9 Physical Damage to Attacks</span></pre>
+      <div class="panel">
+        <div class="panel-row">
+          <span class="price">≈ 4 exalted</span>
+          <span class="small">trade search, 14 similar listings</span>
+        </div>
+        <div class="panel-row">
+          <h3>Versus Ring 1</h3>
+          <span class="chip warn">Upgrade, but breaks a cap</span>
+        </div>
+        <div class="diffs">
+          <span>Full DPS</span><span class="up">+6.1%</span>
+          <span>Maximum Life</span><span class="up">+41</span>
+          <span>Effective HP (eHP)</span><span class="up">+3.8%</span>
+          <span>Fire Resistance</span><span class="flat">75% (capped)</span>
+          <span>Lightning Resistance</span><span class="down">62% (−13)</span>
+        </div>
+        <div class="panel-row">
+          <h3>Versus Ring 2</h3>
+          <span class="chip good">Clear upgrade</span>
+        </div>
+        <span class="example-note">Example output with made-up numbers, to show the shape of the result.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Recommendation</span>
+    <h2>Your own app, started from an Exiled Exchange 2 fork</h2>
+    <div class="callout">
+      <strong>A separate app with its own name, repo and releases, built on MIT-licensed code.</strong>
+      <p>Exiled Exchange 2 is the main PoE2 price-check overlay. It is a fork of Awakened PoE Trade, written in TypeScript with Electron 40 and Vue 3, and was updated the day before this research. It already has the transparent window on top of the game, global hotkeys, the item text parser, official trade searches, and poe.ninja prices. What it does not have is any Path of Building integration.</p>
+      <p>The plan is a one-time fork: copy the code, rename it, keep the MIT license notice, and from then on it is your app. You do not track upstream or send changes back. Parts you do not want get deleted, and its own caching proxy for poe.ninja is swapped for direct, cached calls from your app.</p>
+    </div>
+    <p>Starting from an empty folder is possible too, but the first weeks would go into rebuilding the overlay window, hotkeys, item parser and trade rate limiting before any of the new work starts.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">How it works</span>
+    <h2>One key press, two lookups</h2>
+    <p>The game itself does the hard part of reading the item: pressing <code>Ctrl+C</code> while hovering copies the full item text to the clipboard, in the same format shown on the left above. The overlay sends that key once, reads the clipboard, and fans out to two lookups in parallel.</p>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  K[Hotkey pressed] --> C[Overlay sends Ctrl+C once]
+  C --> T[Read item text from clipboard]
+  T --> P[Parse item]
+  P --> N[Price lookup]
+  P --> B[PoB worker]
+  N --> N1[poe.ninja cache: uniques, currency, gems]
+  N --> N2[Official trade search: rares]
+  B --> B1[Load your build XML]
+  B1 --> B2[Swap item into slot, recalculate]
+  N1 --> O[Overlay panel]
+  N2 --> O
+  B2 --> O
+</pre>
+    </div>
+    <h3>The upgrade check</h3>
+    <p>Path of Building already compares items: when you hover a new item inside PoB, it calls <code>calcsTab:GetMiscCalculator()</code> and runs the build twice, once as is and once with <code>{ repSlotName = slot, repItem = item }</code>. The PoE2 repo also ships <code>HeadlessWrapper.lua</code>, which runs PoB without its window and exposes <code>loadBuildFromXML</code>. So the plan is a small Lua script on top of an unmodified PoB checkout:</p>
+    <ul class="plain">
+      <li>Start one LuaJIT process at overlay startup and keep it running, since loading PoB takes a second or two.</li>
+      <li>Load the build file you already keep in PoB (the <code>Path of Building 2/Builds</code> folder in Documents) and reload it when the file changes.</li>
+      <li>Per item: parse the copied text with PoB's own item parser, which accepts in-game copied text, find the matching slot or slots, run the swap, and return the stat differences as JSON over stdin and stdout.</li>
+      <li>For rings and one-hand weapons, compare against both slots and show both, as in the example above.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">Spike result · 19 December 2026</span>
+    <h2>The upgrade check works headless</h2>
+    <p>Milestone 1 is done. A Lua worker loads a real build (a level 94 Assassin, Dagger Stab) into headless PoB v0.26.0, takes items in PoE2 clipboard format, and returns the stat differences per slot as JSON. A small Node script starts it the way the Electron app will: as a child process, one JSON message per line.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Time</th><th>When it happens</th></tr></thead>
+        <tbody>
+          <tr><td>Start PoB</td><td>about 1.9 s</td><td>Once, when the overlay starts</td></tr>
+          <tr><td>Load a build</td><td>0.5 to 1.4 s</td><td>Once, and again when the PoB file changes</td></tr>
+          <tr><td>Compare one item</td><td>14 to 25 ms</td><td>Every key press, all matching slots</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="plain">
+      <li>It uses PoB's own compare code paths: the same slot rules as PoB's item tooltip (both rings, main hand and off hand, current weapon set only) and the same list of stats PoB shows, including the better or worse direction for each stat.</li>
+      <li>PoB ships a patched LuaJIT that accepts <code>count += 1</code>, so stock LuaJIT cannot read its code. The spike runs a stock <code>luajit.exe</code> on PoB's own <code>lua51.dll</code>, with one renamed import made by a small script. For release, either rerun that script on each PoB update or build LuaJIT with PoB's patch in CI.</li>
+      <li>The raw output is long: about 20 changed stats per slot. The overlay needs a short verdict on top, for example DPS, eHP and any resistance that drops below cap, with the full list one click away.</li>
+      <li>Not covered yet: jewels, charms, unique items with variants, and a check against the PoB window's own numbers.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">Data sources</span>
+    <h2>Where the numbers come from</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Source</th><th>Used for</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>poe.ninja economy API</td><td>Uniques, currency, gems, fragments</td><td><code>/poe2/api/economy/exchange/current/overview</code> and <code>/stash/current/item/overview</code>, plus <code>/poe2/api/economy/leagues</code>. Documented, but it exists to run their site, and heavy clients get blocked. Cache for 15 to 30 minutes.</td></tr>
+          <tr><td>Official trade site (trade2)</td><td>Rares and anything poe.ninja does not price</td><td>Search, then fetch results. Strict rate limits sent back in response headers, so queue requests and honour them. Already built in Exiled Exchange 2.</td></tr>
+          <tr><td>Path of Building PoE2</td><td>Upgrade verdicts</td><td>Lua, run headless with LuaJIT. Pin a PoB release and bundle it, then update it when PoB updates for a new patch.</td></tr>
+          <tr><td>Your PoB build file</td><td>Current gear, tree, skills, config</td><td>Source of truth for now, reloaded whenever PoB saves it. See the next section for keeping it in sync.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Keeping the build current</span>
+    <h2>PoB in sync with your character</h2>
+    <p>An upgrade verdict is only as good as the build it compares against. There is a clean long-term answer, but GGG blocks it right now, so the plan has two stages.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Way</th><th>What it keeps in sync</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Watch the PoB file</strong></td><td>Everything. You click Import in PoB after a gear or tree change and save; the app sees the file change and reloads within a second.</td><td><span class="chip good">Now</span></td></tr>
+          <tr><td><strong>"I equipped this" button</strong></td><td>Gear between imports. From the overlay panel, mark the hovered item as equipped in a slot. The app keeps it in its own copy of the build and shows "2 items newer than your PoB file". Your PoB file is never written to.</td><td><span class="chip good">Now</span></td></tr>
+          <tr><td><strong>GGG character API</strong></td><td>Everything, automatically. Log in once through GGG, then <code>GET /character/poe2/&lt;name&gt;</code> returns equipment, jewels, skills and passives. PoB's headless wrapper already has <code>loadBuildFromJSON</code> to turn that into a build. Your PoB file keeps supplying the config (enemy, charges, buffs), which GGG does not return. Refresh on a hotkey.</td><td><span class="chip warn">Blocked</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The API route needs your app registered with GGG as a public OAuth client (login in the browser with a local callback, scope <code>account:characters</code>, tokens last 10 hours and refresh for 7 days). GGG's developer docs currently say they are unable to process new applications. So the character source sits behind one small interface from day one, and the API version slots in when registration reopens.</p>
+    <p>Two shortcuts are off the table. PoB has its own GGG login, but its client id belongs to PoB, and reusing it means your app pretends to be PoB, which GGG's rules forbid. Reading the character from game memory gets accounts banned.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Staying within GGG's rules</span>
+    <h2>Read only, one action per key press</h2>
+    <p>GGG does not publish an approved-tools list. Their terms forbid modifying the client, and the community consensus, which every popular overlay follows, is that a tool may read the clipboard and show information, as long as it never automates play.</p>
+    <ul class="plain">
+      <li>One key press from you leads to at most one key press sent to the game (the <code>Ctrl+C</code>).</li>
+      <li>No reading game memory, no injecting into the client, no editing game files.</li>
+      <li>No screen reading or OCR (text recognition from screenshots) to scan items automatically. It is a grey area and not needed when the clipboard works.</li>
+      <li>Run the game in windowed or borderless fullscreen, since an overlay cannot draw over exclusive fullscreen.</li>
+      <li>Pick a name and icon that do not look official, and if the app goes public, show GGG's required line somewhere visible: "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">Build order</span>
+    <h2>Milestones</h2>
+    <ol class="milestones">
+      <li><div><h3>Headless PoB spike <span class="chip good">Done</span></h3><p>A command-line Lua script: give it a build XML and an item text file, get back a JSON diff. This proves the riskiest part before touching any overlay code.</p></div></li>
+      <li><div><h3>Fork, rename, wire up <span class="chip good">Done</span></h3><p>Exiled Exchange 2 copied into its own repo as Exellion, with upstream-only files removed. The Electron main process starts the PoB worker, loads the build set in Settings, restarts the worker if it crashes, and answers <code>pob-compare</code> requests from the window over the existing IPC. A setup script fetches PoB and prepares its LuaJIT.</p></div></li>
+      <li><div><h3>Upgrade panel <span class="chip good">Done</span></h3><p>An "Upgrade check" panel above the price search, for weapons, armour, jewellery, flasks and charms. Each slot gets a verdict (upgrade, downgrade, trade-off or no real change) from damage and effective HP, the key stats, a warning when a resistance drops below cap, and the full list one click away. Still to add: choosing which stats count.</p></div></li>
+      <li><div><h3>Make the verdict trustworthy</h3><p>Watch the PoB file, add the "I equipped this" button, show how old the build is, handle weapon swap sets, jewels and charms, and flag resistances that drop below cap.</p></div></li>
+      <li><div><h3>Ship</h3><p>Package with LuaJIT and PoB included, and auto-update.</p></div></li>
+      <li><div><h3>Character API</h3><p>Once GGG accepts new applications: register, add the browser login, and switch the character source to the API.</p></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <span class="eyebrow">What could go wrong</span>
+    <h2>Risks</h2>
+    <div class="risks">
+      <div class="risk"><h3>Running PoB outside PoB</h3><p>Proven by the spike. What remains is packaging: PoB's patched LuaJIT, its native Lua modules and the MSVC runtime DLLs all have to ship with the app.</p></div>
+      <div class="risk"><h3>Stale build file</h3><p>If you swapped gear in game but not in PoB, the verdict compares against the wrong item. A clear "build last updated" line helps a lot.</p></div>
+      <div class="risk"><h3>Patch day</h3><p>Every league start breaks something: item text format, PoB data, poe.ninja league names. Pinning versions and failing loudly beats guessing.</p></div>
+      <div class="risk"><h3>Rare item prices</h3><p>Rares have no fixed price. The trade search gives a range from similar listings, which is a hint, not a quote.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Decisions for you</span>
+    <h2>Open questions</h2>
+    <ul class="plain">
+      <li>Just for you, or a public release? Public means installer, auto-update, support, and the GGG disclaimer.</li>
+      <li>What counts as an upgrade: Full DPS only, eHP only, or a weighted score you set per build?</li>
+      <li>The app's name.</li>
+    </ul>
+  </section>
+
+  <section class="sources">
+    <span class="eyebrow">Sources</span>
+    <ul>
+      <li><a href="https://github.com/Kvan7/Exiled-Exchange-2" target="_blank" rel="noopener">Kvan7/Exiled-Exchange-2</a> (license, stack, and price code read from source)</li>
+      <li><a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" target="_blank" rel="noopener">PathOfBuildingCommunity/PathOfBuilding-PoE2</a> (<code>HeadlessWrapper.lua</code>, <code>ItemsTab.lua</code>)</li>
+      <li><a href="https://poe.ninja/docs/api" target="_blank" rel="noopener">poe.ninja API docs</a></li>
+      <li><a href="https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy" target="_blank" rel="noopener">Path of Exile terms of use</a></li>
+      <li><a href="https://www.pathofexile.com/developer/docs/reference" target="_blank" rel="noopener">Path of Exile developer API reference</a> (character endpoints, <code>poe2</code> realm)</li>
+      <li><a href="https://www.pathofexile.com/developer/docs" target="_blank" rel="noopener">Path of Exile developer docs</a> (registration closed, third-party rules)</li>
+      <li><a href="https://www.pathofexile.com/developer/docs/authorization" target="_blank" rel="noopener">GGG OAuth authorization docs</a> (public clients, token lifetimes)</li>
+      <li><a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/PoEAPI.lua" target="_blank" rel="noopener">PoB <code>PoEAPI.lua</code></a> (PoB's own GGG login)</li>
+      <li><a href="https://www.pathofexile.com/forum/view-thread/3474232" target="_blank" rel="noopener">Forum thread on overlay tools and GGG's stance</a></li>
+    </ul>
+  </section>
+</div>

@@ -1,5 +1,5 @@
 {
-  "name": "exiled-exchange-2",
+  "name": "exellion",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -33,6 +33,7 @@
     "vuedraggable": "4.1.0"
   },
   "devDependencies": {
+    "@testing-library/vue": "^8.1.0",
     "@types/luxon": "^3.0.0",
     "@types/node": "^20.0.0",
     "@types/object-hash": "^3.0.0",
@@ -40,6 +41,7 @@
     "@vitest/coverage-v8": "^4.0.18",
     "autoprefixer": "^10.0.2",
     "eslint-config-prettier": "^10.1.8",
+    "happy-dom": "^15.11.7",
     "node-fetch": "^3.3.2",
     "postcss": "^8.2.14",
     "prettier": "3.10.1",

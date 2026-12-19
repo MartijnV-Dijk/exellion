@@ -111,6 +111,16 @@
     <div class="mb-4 italic text-gray-500">
       {{ t(":client_log_explain") }}
     </div>
+    <div class="mb-4">
+      <div class="mb-1">{{ t(":pob_build_path") }}</div>
+      <input
+        v-model="pobBuildPath"
+        class="mb-1 block w-full rounded bg-gray-900 px-1"
+      />
+      <div class="italic text-gray-500">
+        {{ t(":pob_build_path_explain") }}
+      </div>
+    </div>
     <div class="mb-4" :class="{ 'rounded bg-slate-800 p-2': enableAlphas }">
       <ui-checkbox class="mb-4" v-model="enableAlphas">{{
         t(":enable_alphas")
@@ -254,6 +264,12 @@ export default defineComponent({
       windowTitle: configModelValue(() => props.config, "windowTitle"),
       enableAlphas: configModelValue(() => props.config, "enableAlphas"),
       readClientLog: configModelValue(() => props.config, "readClientLog"),
+      pobBuildPath: computed<string>({
+        get: () => props.config.pobBuildPath ?? "",
+        set(value) {
+          props.config.pobBuildPath = value.trim() || null;
+        },
+      }),
       libraryAlpha,
       betaCoeAlpha,
     };

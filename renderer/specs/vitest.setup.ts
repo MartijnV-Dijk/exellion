@@ -159,6 +159,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     tipsFrequency: TipsFrequency.Always,
     readClientLog: false,
     hideOverlayOnBlur: false,
+    pobBuildPath: null,
   };
 
   mockConfig = { ...defaultConfig, ...overrides };
