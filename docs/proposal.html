@@ -322,11 +322,11 @@ flowchart LR
     <ol class="milestones">
       <li><div><h3>Run recorder and dashboard page <span class="chip good">Done</span></h3><p>Map runs from Client.txt with time in map (paused while AFK), portals, deaths and side areas such as abyss and incursion. Today and all-time totals, the last 50 runs, live updates, and an import of past runs. On a real log: 2,733 runs, median 6.3 minutes.</p></div></li>
       <li><div><h3>Waystone capture <span class="chip good">Done</span></h3><p>A waystone you check (price or item check) is attached to the next map run at its monster level within 30 minutes: tier, rarity, corruption, bonuses and every modifier with its roll. The dashboard shows it per run.</p></div></li>
-      <li><div><h3>Loot logging</h3><p>Attribute checked items to the current run with their price; switch prices to poe.ninja directly first.</p></div></li>
+      <li><div><h3>Loot logging <span class="chip good">Done</span></h3><p>A loot hotkey (default Ctrl+Shift+D) adds the hovered item with its full stack and poe.ninja price to the current or last run, with a confirmation over the game. The dashboard shows loot per run, loot value and loot per map hour. Prices still come through Exiled Exchange 2&#39;s server; moving to poe.ninja directly is still to do.</p></div></li>
       <li><div><h3>What to farm</h3><p>Rank maps and modifiers by loot per hour across all history, with sample sizes and a warning on thin data.</p></div></li>
       <li><div><h3>Leveling, build and history panels</h3><p>Level progress and act times, the PoB build snapshot, and the price check history.</p></div></li>
     </ol>
-    <p>Open question: should loot count every item you check during a run, or only items you mark with an "add to loot" button? The first needs no extra clicks but also counts items you only looked at.</p>
+    <p>Saving the whole inventory after a map is not possible: GGG&#39;s API does not return PoE2 inventory or stash contents, and screen reading or automatic hovering breaks the overlay rules. Loot is therefore logged one key press per item.</p>
   </section>
 
   <section>
