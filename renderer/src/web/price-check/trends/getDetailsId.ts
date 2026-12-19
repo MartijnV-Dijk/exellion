@@ -36,6 +36,13 @@ export function isValuableBasetype(item: ParsedItem): boolean {
 }
 
 export function getDetailsId(item: ParsedItem) {
+  if (item.info.refName.startsWith("Uncut ") && item.gemLevel !== undefined) {
+    return {
+      ns: item.info.namespace,
+      name: `${item.info.refName} (Level ${item.gemLevel})`,
+      variant: undefined,
+    };
+  }
   if (item.category && GEM.has(item.category)) {
     return forSkillGem(item);
   }

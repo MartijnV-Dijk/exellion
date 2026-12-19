@@ -15,9 +15,13 @@ const PROXY_HOSTS = [
   { host: "th.pathofexile.com", official: true },
   { host: "poe.ninja", official: false },
   { host: "www.poeprices.info", official: false },
-  // me :)
-  { host: "api.exiledexchange2.dev", official: false },
 ];
+
+function userAgentFor(host: string) {
+  return host === "poe.ninja"
+    ? `Exellion/${app.getVersion()}`
+    : app.userAgentFallback;
+}
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class HttpProxy {
@@ -48,7 +52,7 @@ export class HttpProxy {
         method: req.method,
         headers: {
           ...req.headers,
-          "user-agent": app.userAgentFallback,
+          "user-agent": userAgentFor(host),
         },
         useSessionCookies: true,
         referrerPolicy: "no-referrer-when-downgrade",
