@@ -17,9 +17,11 @@ const PROXY_HOSTS = [
   { host: "www.poeprices.info", official: false },
 ];
 
+const CONTACT_URL = "https://github.com/MartijnV-Dijk";
+
 function userAgentFor(host: string) {
   return host === "poe.ninja"
-    ? `Exellion/${app.getVersion()}`
+    ? `Exellion/${app.getVersion()} (+${CONTACT_URL})`
     : app.userAgentFallback;
 }
 
