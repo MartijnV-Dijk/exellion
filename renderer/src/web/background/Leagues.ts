@@ -18,6 +18,24 @@ interface League {
   text: string;
 }
 
+const PERMANENT_LEAGUES = new Set(["Standard", "Hardcore"]);
+
+function isChallengeSoftcore(leagueId: string) {
+  return (
+    !PERMANENT_LEAGUES.has(leagueId) &&
+    !leagueId.startsWith("HC ") &&
+    !leagueId.split(" ").includes("SSF")
+  );
+}
+
+export function pickDefaultLeague(leagueIds: string[]): string | undefined {
+  return (
+    leagueIds.find(isChallengeSoftcore) ??
+    leagueIds.find((leagueId) => leagueId === "Standard") ??
+    leagueIds[0]
+  );
+}
+
 export const useLeagues = createGlobalState(() => {
   const isLoading = shallowRef(false);
   const error = shallowRef<string | null>(null);
@@ -63,13 +81,9 @@ export const useLeagues = createGlobalState(() => {
         (league) => league.id === selectedId.value,
       );
       if (!leagueIsAlive && !isPrivateLeague(selectedId.value ?? "")) {
-        if (tradeLeagues.value.length > 2) {
-          const TMP_CHALLENGE = 2;
-          selectedId.value = tradeLeagues.value[TMP_CHALLENGE].id;
-        } else {
-          const STANDARD = 0;
-          selectedId.value = tradeLeagues.value[STANDARD].id;
-        }
+        selectedId.value = pickDefaultLeague(
+          tradeLeagues.value.map((league) => league.id),
+        );
       }
     } catch (e) {
       error.value = (e as Error).message;
